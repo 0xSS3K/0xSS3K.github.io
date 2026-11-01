@@ -20,9 +20,10 @@ const { title, tag: Tag = 'h1' } = Astro.props;
     position: relative;
     display: inline-block;
     color: var(--text-bold);
-    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    font-size: clamp(2.6rem, 8vw, 4.2rem);
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.02em;
+    font-family: var(--font-mono);
     line-height: 1.1;
 
     /* Contain the overflowing pseudo-elements */
@@ -44,14 +45,14 @@ const { title, tag: Tag = 'h1' } = Astro.props;
   .glitch::before {
     color: var(--glitch-r);
     transform: translateX(2px);
-    animation: glitch-r 8s steps(1) infinite;
+    animation: glitch-r 11s steps(1) infinite;
   }
 
   /* ── Cyan channel (shift left slightly) ─────────────────────────── */
   .glitch::after {
     color: var(--glitch-c);
     transform: translateX(-2px);
-    animation: glitch-c 8s steps(1) infinite;
+    animation: glitch-c 11s steps(1) infinite;
     /* offset by half the cycle so they don't perfectly overlap */
     animation-delay: 0.4s;
   }

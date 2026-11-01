@@ -1,10 +1,59 @@
 ---
-import { FOOTER_SIGN_OFF } from '../config';
+import { FOOTER_SIGN_OFF, ETHICS_NOTE, AUTHOR, ABOUT } from '../config';
+const year = new Date().getFullYear();
 ---
 
 <footer>
-  <div class="site-wrapper">
+  <div class="footer__inner">
+    <div class="footer__row">
+      <p class="footer__id">© {year} {AUTHOR.name} · {AUTHOR.handle}</p>
+      <ul class="footer__links">
+        {ABOUT.links.map(link => (
+          <li><a href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a></li>
+        ))}
+        <li><a href="/rss.xml">rss</a></li>
+      </ul>
+    </div>
+    <p class="footer__ethics">{ETHICS_NOTE}</p>
     <!-- Edit FOOTER_SIGN_OFF in src/config.ts to change this text -->
-    <p>{FOOTER_SIGN_OFF}</p>
+    <p class="footer__sign">{FOOTER_SIGN_OFF}</p>
   </div>
 </footer>
+
+<style>
+  .footer__inner {
+    max-width: var(--wide-width);
+    margin: 0 auto;
+    padding: 0 1.25rem;
+    font-family: var(--font-mono);
+  }
+  .footer__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  .footer__id { margin: 0; color: var(--text); }
+  .footer__links {
+    list-style: none;
+    display: flex;
+    gap: 1.1rem;
+    flex-wrap: wrap;
+  }
+  .footer__links a { color: var(--text-dim); }
+  .footer__links a:hover { color: var(--accent); }
+  .footer__ethics {
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    max-width: 70ch;
+    margin-bottom: 1rem;
+  }
+  .footer__sign {
+    margin: 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    opacity: 0.7;
+  }
+</style>

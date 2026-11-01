@@ -1,7 +1,7 @@
 ---
 title: "htb // pterodactyl"
 date: 2026-06-10
-description: "writeup ténico sobre la máquina ya retirada llamada Pterodactyl"
+description: "Máquina Linux (media): path traversal a RCE en Pterodactyl Panel (CVE-2025-49132) y escalada a root encadenando CVE-2025-6018 y CVE-2025-6019."
 tags: ["medium", "linux", "htb", "writeup", "RCE"]
 draft: false
 ---

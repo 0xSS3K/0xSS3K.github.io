@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
 import remarkObsidian from './src/lib/remark-obsidian.mjs';
 import { buildObsidianMaps } from './src/lib/obsidian-links.ts';
 
@@ -10,6 +11,7 @@ const obsidianMaps = buildObsidianMaps();
 export default defineConfig({
   site: 'https://0xss3k.github.io',
   output: 'static',
+  integrations: [sitemap()],
   markdown: {
     remarkPlugins: [[remarkObsidian, obsidianMaps]],
     shikiConfig: {

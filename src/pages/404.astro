@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404" description="Página no encontrada.">
+  <section class="nf">
+    <p class="nf__code">$ curl -I {Astro.site?.host}<span class="path"></span></p>
+    <p class="nf__resp">HTTP/2 404</p>
+    <h1>Esta ruta no existe.</h1>
+    <p>Puede que el enlace esté roto o que la página se haya movido.</p>
+    <p><a href="/" class="btn btn--primary">Volver al inicio</a> <a href="/posts" class="btn">Ver posts</a></p>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf { padding: 3rem 0; }
+  .nf__code, .nf__resp { font-family: var(--font-mono); font-size: 0.85rem; margin: 0; }
+  .nf__code { color: var(--text-dim); }
+  .nf__resp { color: var(--glitch-r); margin-bottom: 1.5rem; }
+  .nf p:last-child { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 1.5rem; }
+</style>

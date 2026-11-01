@@ -1,47 +1,87 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import { formatDate, tagSlug } from '../lib/posts';
+import { AUTHOR, ETHICS_NOTE } from '../config';
 
 interface Props {
   title: string;
   date: Date;
   description?: string;
   tags?: string[];
+  minutes?: number;
 }
 
-const { title, date, description, tags = [] } = Astro.props;
-
-const dateStr = date.toISOString().slice(0, 10).replace(/-/g, '.');
-const tagStr  = tags.map(t => `tag:${t}`).join(' // ');
-const meta    = [dateStr, tagStr].filter(Boolean).join(' // ');
+const { title, date, description, tags = [], minutes } = Astro.props;
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} type="article">
   <article class="prose">
     <header class="post-header">
+      <p class="back"><a href="/posts">← todos los posts</a></p>
       <h1>{title}</h1>
-      <p class="post-meta">{meta}</p>
+      <p class="post-meta">
+        <time datetime={date.toISOString()}>{formatDate(date)}</time>
+        {minutes && <span> · {minutes} min de lectura</span>}
+        <span> · por {AUTHOR.name}</span>
+      </p>
+      {tags.length > 0 && (
+        <ul class="tags">
+          {tags.map(t => <li><a class="tag" href={`/tags/${tagSlug(t)}`}>#{t.toLowerCase()}</a></li>)}
+        </ul>
+      )}
     </header>
+
     <slot />
+
+    <footer class="post-footer">
+      <p class="post-footer__ethics">{ETHICS_NOTE}</p>
+      <p class="post-footer__author">
+        Escrito por <a href="/about">{AUTHOR.name} ({AUTHOR.handle})</a>. ¿Comentarios o una oportunidad?
+        Escríbeme por <a href={AUTHOR.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>.
+      </p>
+    </footer>
   </article>
 </BaseLayout>
 
 <style>
   .post-header {
     border-bottom: 1px solid var(--border);
-    margin-top: 2.5rem;
-    margin-bottom: 2rem;
-    padding-bottom: 1rem;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
   }
+  .post-header h1 { margin-bottom: 0.6rem; }
+  .post-header .post-meta { margin-bottom: 0.9rem; }
+
+  .back {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    margin-bottom: 1.25rem;
+  }
+  .prose .back a { color: var(--text-dim); text-decoration: none; }
+  .prose .back a:hover { color: var(--accent); }
+  .prose .tags a { text-decoration: none; color: var(--text-dim); }
+  .prose .tags a:hover { color: var(--accent); }
 
   /* ── Prose overrides for post bodies ──────────────────────────── */
-  .prose :global(h2) { margin-top: 2.5rem; }
+  .prose :global(h2) { margin-top: 2.75rem; }
   .prose :global(h3) { margin-top: 2rem; }
-  .prose :global(a)  { color: var(--accent); }
-  .prose :global(a:hover) { color: var(--text-bold); }
 
   /* Shiki code blocks: ensure they stretch to panel width */
   .prose :global(pre) {
     margin-left: -1px;
     margin-right: -1px;
   }
+
+  .post-footer {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+    color: var(--text-dim);
+  }
+  .post-footer__ethics {
+    border-left: 2px solid var(--accent);
+    padding-left: 0.9rem;
+  }
+  .post-footer__author { margin: 0; }
 </style>

@@ -10,8 +10,11 @@
     "cf:login": "wrangler login"
   },
   "dependencies": {
-    "astro": "^5.8.0",
+    "@astrojs/rss": "^4.0.19",
+    "@astrojs/sitemap": "^3.7.4",
+    "@fontsource/ibm-plex-sans": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.2.5",
+    "astro": "^5.8.0",
     "github-slugger": "^2.0.0"
   },
   "devDependencies": {

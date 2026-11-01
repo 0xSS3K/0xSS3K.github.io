@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard   from '../../components/PostCard.astro';
+import { getPosts, readingTime, tagCounts, tagSlug } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return tagCounts(posts).map(t => ({
+    params: { tag: t.slug },
+    props:  { tag: t.tag, posts: posts.filter(p => p.data.tags.some(x => tagSlug(x) === t.slug)) },
+  }));
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<BaseLayout title={`#${tag}`} description={`Posts etiquetados con #${tag}.`}>
+  <header class="page-head">
+    <p class="back"><a href="/posts">← todos los posts</a></p>
+    <h1>#{tag}</h1>
+    <p>{posts.length} {posts.length === 1 ? 'publicación' : 'publicaciones'} con esta etiqueta.</p>
+  </header>
+
+  <section class="list">
+    {posts.map(post => (
+      <PostCard
+        title={post.data.title}
+        date={post.data.date}
+        slug={post.id}
+        description={post.data.description}
+        tags={post.data.tags}
+        minutes={readingTime(post.body)}
+      />
+    ))}
+  </section>
+</BaseLayout>
+
+<style>
+  .back {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    margin-bottom: 1rem;
+  }
+  .back a { color: var(--text-dim); }
+  .back a:hover { color: var(--accent); }
+  .list > :global(.post-card:last-child) { border-bottom: 1px solid var(--border); }
+</style>

@@ -2,30 +2,29 @@
 import BaseHead from '../components/BaseHead.astro';
 import Header   from '../components/Header.astro';
 import Footer   from '../components/Footer.astro';
-import maskL from '../assets/mask.txt?raw';
-import maskR from '../assets/mask-right.txt?raw';
+import { SITE_LANG } from '../config';
 
 interface Props {
   title?: string;
   description?: string;
+  type?: 'website' | 'article';
+  /** Use the wide container (home page). */
+  wide?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, type, wide = false } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={SITE_LANG}>
   <head>
-    <BaseHead title={title} description={description} />
+    <BaseHead title={title} description={description} type={type} />
   </head>
   <body>
-    <!-- Decorative background masks — aria-hidden, no pointer events -->
-    <pre class="bg-ascii bg-ascii-left"  aria-hidden="true">{maskL}</pre>
-    <pre class="bg-ascii bg-ascii-right" aria-hidden="true">{maskR}</pre>
-
+    <a href="#contenido" class="skip-link">Saltar al contenido</a>
     <Header />
-    <div class="site-wrapper">
-      <main>
+    <div class:list={['site-wrapper', { wide }]}>
+      <main id="contenido">
         <slot />
       </main>
     </div>
@@ -34,54 +33,16 @@ const { title, description } = Astro.props;
 </html>
 
 <style>
-  /* ── Shared base for both decorative ASCII masks ──────────────────
-     Fixed behind all content, no interactivity, no visible box. */
-  .bg-ascii {
-    position: fixed;
-    top: 42%;
-    transform: translateY(-50%);
-    z-index: 0;
-
-    /* Neutralise global pre styles — no box, border, padding */
-    background: transparent;
-    border: none;
-    outline: none;
-    box-shadow: none;
-    padding: 0;
-    margin: 0;
-    overflow: visible;
-
-    /* Typography */
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -3rem;
+    z-index: 100;
+    background: var(--accent);
+    color: #111;
+    padding: 0.4rem 0.8rem;
     font-family: var(--font-mono);
-    font-size: clamp(3px, 0.55vw, 7px);
-    line-height: 1;
-    white-space: pre;
-
-    /* Very dim — texture only */
-    color: #ffffff;
-    opacity: 0.15;
-
-    /* Purely decorative */
-    pointer-events: none;
-    user-select: none;
-    -webkit-font-smoothing: none;
-    font-smooth: never;
+    font-size: 0.8rem;
   }
-
-  /* ── Positioning — only difference between the two ─────────────── */
-  .bg-ascii-left  { left:  2.5rem; }
-  .bg-ascii-right { right: 2.5rem; }
-
-  /* Content layer sits above both masks */
-  :global(body > .site-wrapper),
-  :global(body > header),
-  :global(body > footer) {
-    position: relative;
-    z-index: 1;
-  }
-
-  /* Hide on narrow viewports so masks don't overlap content */
-  @media (max-width: 1100px) {
-    .bg-ascii { display: none; }
-  }
+  .skip-link:focus { top: 0.5rem; color: #111; }
 </style>

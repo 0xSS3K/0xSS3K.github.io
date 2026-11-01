@@ -1,7 +1,7 @@
 ---
 title: "htb // browsed"
 date: 2026-06-26
-description: "writeup ténico sobre la máquina ya retirada llamada Browsed"
+description: "Máquina Linux (media): extensión de Chrome maliciosa para un SSRF, inyección aritmética en Bash hasta RCE y escalada con Python cache poisoning."
 tags: ["medium", "linux", "htb", "writeup", "SSRF"]
 draft: false
 ---

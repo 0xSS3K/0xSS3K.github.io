@@ -1,7 +1,7 @@
 ---
 title: "htb // yummy"
 date: 2026-06-01
-description: "writeup ténico sobre la máquina ya retirada llamada Yummy"
+description: "Máquina Linux (difícil): directory traversal, JWT forjado tras factorizar una clave RSA débil, SQLi con escritura de archivos y abuso de crons."
 tags: ["enum", "linux", "htb", "writeup"]
 draft: false
 ---

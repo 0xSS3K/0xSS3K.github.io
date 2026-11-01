@@ -1,61 +1,161 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { ABOUT } from '../config';
+import { ABOUT, AUTHOR, NOW, FOCUS, CERTS } from '../config';
 ---
 
-<BaseLayout title="aboutme">
-  <h1>// about</h1>
+<BaseLayout title="Sobre mí" description={`${AUTHOR.name} (${AUTHOR.handle}) — ${AUTHOR.role}, ${AUTHOR.location}.`}>
+  <header class="about-head">
+    <p class="kicker">{AUTHOR.handle} · {AUTHOR.location}</p>
+    <h1>{AUTHOR.name}</h1>
+    <p class="role">{AUTHOR.role}</p>
+    <div class="cta">
+      <a href={AUTHOR.linkedin} class="btn btn--primary" target="_blank" rel="noopener noreferrer">Contactar por LinkedIn</a>
+      {AUTHOR.email && <a href={`mailto:${AUTHOR.email}`} class="btn">{AUTHOR.email}</a>}
+      {AUTHOR.cv && <a href={AUTHOR.cv} class="btn">Descargar CV</a>}
+      <a href={AUTHOR.github} class="btn" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+  </header>
 
-  <div class="panel">
-    <!-- Edit ABOUT in src/config.ts -->
-    <p class="intro">{ABOUT.intro}</p>
+  <!-- Edit ABOUT in src/config.ts -->
+  <section class="block prose">
+    {ABOUT.intro.map(p => <p>{p}</p>)}
+  </section>
 
-    <hr />
+  <section class="block">
+    <h2 class="section-label">ahora mismo</h2>
+    <ul class="now">
+      {NOW.map(line => <li>{line}</li>)}
+    </ul>
+  </section>
 
+  <section class="block">
+    <h2 class="section-label">experiencia</h2>
+    <ul class="timeline">
+      {ABOUT.highlights.map(h => (
+        <li>
+          <h3>{h.title}</h3>
+          <p>{h.detail}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="block">
+    <h2 class="section-label">habilidades</h2>
+    <dl class="skills">
+      {FOCUS.map(f => (
+        <div class="skills__row">
+          <dt>{f.area}</dt>
+          <dd>
+            <ul class="tags">{f.items.map(i => <li><span class="tag">{i}</span></li>)}</ul>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="block">
+    <h2 class="section-label">certificaciones</h2>
+    <ul class="certs">
+      {Object.entries(CERTS).map(([slug, c]) => (
+        <li>
+          <a href={`/certs/${slug}`}><strong>{c.name}</strong> — {c.full}</a>
+          <span>{c.issuer} · en preparación</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="block">
+    <h2 class="section-label">contacto</h2>
     <dl class="contact-list">
       {ABOUT.links.map(link => (
         <div class="contact-row">
           <dt>{link.label}</dt>
-          <dd><a href={link.href} target="_blank" rel="noopener noreferrer">{link.href}</a></dd>
+          <dd><a href={link.href} target="_blank" rel="noopener noreferrer">{link.href.replace(/^https?:\/\/(www\.)?/, '')}</a></dd>
         </div>
       ))}
     </dl>
-  </div>
+  </section>
 </BaseLayout>
 
 <style>
-  h1 {
+  .about-head {
+    padding-bottom: 2rem;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
     color: var(--text-dim);
-    font-weight: 400;
-    font-size: 0.88rem;
-    letter-spacing: 0.05em;
-    margin-bottom: 1.5rem;
+    margin-bottom: 0.4rem;
   }
+  .about-head h1 { font-size: clamp(2rem, 6vw, 2.6rem); margin-bottom: 0.2rem; }
+  .role { color: var(--text); font-size: 1.1rem; margin-bottom: 1.5rem; }
+  .cta { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 
-  .intro {
-    white-space: pre-line;
-    color: var(--text);
-    margin-bottom: 0;
+  .block { margin-bottom: 3rem; }
+
+  .now { list-style: none; display: grid; gap: 0.4rem; }
+  .now li::before { content: '→ '; color: var(--accent); font-family: var(--font-mono); }
+
+  .timeline {
+    list-style: none;
+    border-left: 1px solid var(--border-hi);
+    margin-left: 0.3rem;
+    display: grid;
+    gap: 1.2rem;
   }
+  .timeline li { position: relative; padding-left: 1.4rem; }
+  .timeline li::before {
+    content: '';
+    position: absolute;
+    left: -0.3rem;
+    top: 0.5rem;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--accent);
+  }
+  .timeline h3 { font-size: 0.95rem; margin: 0 0 0.15rem; }
+  .timeline p { color: var(--text-dim); margin: 0; font-size: 0.95rem; }
 
-  .contact-list {
+  .skills { display: grid; gap: 1rem; }
+  .skills__row {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: baseline;
+  }
+  .skills dt {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--text-bold);
+  }
+  .skills .tag { color: var(--text); }
+
+  .certs { list-style: none; display: grid; gap: 0.6rem; }
+  .certs li {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-panel);
+    padding: 0.9rem 1rem;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.15rem;
   }
+  .certs strong { font-family: var(--font-mono); }
+  .certs span { font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-dim); }
 
-  .contact-row {
-    display: flex;
-    gap: 1.5rem;
-  }
+  .contact-list { display: grid; gap: 0.5rem; font-family: var(--font-mono); font-size: 0.88rem; }
+  .contact-row { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+  .contact-list dt { color: var(--text-dim); min-width: 6rem; }
+  .contact-list a { color: var(--text); }
+  .contact-list a:hover { color: var(--accent); }
 
-  dt {
-    color: var(--text-dim);
-    min-width: 6rem;
-    flex-shrink: 0;
-  }
-
-  dd {
-    color: var(--text);
+  @media (max-width: 560px) {
+    .skills__row { grid-template-columns: 1fr; gap: 0.4rem; }
   }
 </style>

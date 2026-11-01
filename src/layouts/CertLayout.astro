@@ -3,7 +3,7 @@ import BaseHead    from '../components/BaseHead.astro';
 import Header       from '../components/Header.astro';
 import Footer       from '../components/Footer.astro';
 import CertSidebar  from '../components/CertSidebar.astro';
-import { NAV_ORNAMENT } from '../config';
+import { NAV_ORNAMENT, SITE_LANG } from '../config';
 import type { Cert } from '../lib/certs';
 
 interface Props {
@@ -17,7 +17,7 @@ const { cert, activeSlug, title, description } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en" class="cert-view">
+<html lang={SITE_LANG} class="cert-view">
   <head>
     <BaseHead title={title} description={description} />
   </head>
@@ -29,11 +29,11 @@ const { cert, activeSlug, title, description } = Astro.props;
       <input type="checkbox" id="cert-nav" class="cert-nav-state" hidden />
 
       <label for="cert-nav" class="cert-nav-toggle">
-        <span aria-hidden="true">☰</span> índice
+        <span aria-hidden="true">☰</span> índice de notas
       </label>
       <label for="cert-nav" class="cert-nav-scrim" aria-hidden="true"></label>
 
-      <aside class="cert-sidebar" aria-label={`${cert.meta.name} index`}>
+      <aside class="cert-sidebar" aria-label={`Índice de ${cert.meta.name}`}>
         <a href={`/certs/${cert.slug}`} class="cert-sidebar__head">
           {NAV_ORNAMENT} {cert.meta.name}
         </a>
@@ -59,6 +59,7 @@ const { cert, activeSlug, title, description } = Astro.props;
      centered with a moderate side padding so the whole block (sidebar +
      content) eases away from the screen edges. NOT the narrow BaseLayout. */
   .cert-shell {
+    flex: 1; /* keep the footer at the bottom on short notes */
     width: 100%;
     max-width: 1450px;
     margin-inline: auto;
@@ -72,8 +73,8 @@ const { cert, activeSlug, title, description } = Astro.props;
   /* ── Sidebar (desktop: sticky rail) ─────────────────────────────── */
   .cert-sidebar {
     position: sticky;
-    top: 1rem;
-    max-height: calc(100vh - 2rem);
+    top: 4.5rem; /* clear the sticky site header */
+    max-height: calc(100vh - 5.5rem);
     overflow-y: auto;
     padding-right: 0.5rem;
   }

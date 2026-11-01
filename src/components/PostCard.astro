@@ -1,57 +1,79 @@
 ---
+import { formatDate, tagSlug } from '../lib/posts';
+
 interface Props {
   title: string;
   date: Date;
   slug: string;
   description?: string;
   tags?: string[];
+  minutes?: number;
 }
 
-const { title, date, slug, description, tags = [] } = Astro.props;
-
-const dateStr = date.toISOString().slice(0, 10).replace(/-/g, '.');
-const tagStr  = tags.map(t => `tag:${t}`).join(' // ');
-const meta    = [dateStr, tagStr].filter(Boolean).join(' // ');
+const { title, date, slug, description, tags = [], minutes } = Astro.props;
 ---
 
-<article class="post-card panel">
-  <a href={`/posts/${slug}`} class="post-card__title">{title}</a>
-  <p class="post-meta">{meta}</p>
-  {description && <p class="post-card__desc">{description}</p>}
+<article class="post-card">
+  <p class="post-card__meta">
+    <time datetime={date.toISOString()}>{formatDate(date)}</time>
+    {minutes && <span class="post-card__time">{minutes} min</span>}
+  </p>
+  <div class="post-card__body">
+    <h3 class="post-card__title"><a href={`/posts/${slug}`}>{title}</a></h3>
+    {description && <p class="post-card__desc">{description}</p>}
+    {tags.length > 0 && (
+      <ul class="tags">
+        {tags.map(t => <li><a class="tag" href={`/tags/${tagSlug(t)}`}>#{t.toLowerCase()}</a></li>)}
+      </ul>
+    )}
+  </div>
 </article>
 
 <style>
   .post-card {
-    display: block;
-    transition: border-color 0.15s ease;
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--border);
+    position: relative;
   }
 
-  .post-card:hover {
-    border-color: var(--accent);
+  .post-card__meta {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    margin: 0.2rem 0 0;
+    line-height: 1.5;
   }
+  .post-card__time { display: block; }
 
   .post-card__title {
-    display: block;
-    color: var(--text-bold);
-    font-weight: 700;
-    font-size: 1rem;
-    margin-bottom: 0.4rem;
-    text-decoration: none;
+    font-size: 1.05rem;
+    margin: 0 0 0.35rem;
   }
-
-  .post-card__title:hover {
-    color: var(--text-bold);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  .post-card__title a { color: var(--text-bold); }
+  /* The whole card is clickable via the title link's stretched area. */
+  .post-card__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
   }
-
-  .post-meta {
-    margin-bottom: 0.5rem;
-  }
+  .post-card:hover .post-card__title a { color: var(--accent); }
 
   .post-card__desc {
     color: var(--text-dim);
-    font-size: 0.88rem;
-    margin-bottom: 0;
+    font-size: 0.94rem;
+    line-height: 1.6;
+    margin-bottom: 0.7rem;
+  }
+
+  /* Tags sit above the stretched link so they stay clickable. */
+  .tags { position: relative; z-index: 1; }
+
+  @media (max-width: 560px) {
+    .post-card { grid-template-columns: 1fr; gap: 0.35rem; }
+    .post-card__time { display: inline; }
+    .post-card__time::before { content: ' · '; }
   }
 </style>

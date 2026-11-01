@@ -6,30 +6,39 @@ import { flattenFiles } from '../../lib/cert-tree';
 const certs = await getCerts();
 ---
 
-<BaseLayout title="certs" description="Notas y write-ups por certificación.">
-  <h1>// certs</h1>
+<BaseLayout title="Notas de estudio" description="Notas y metodología de pentesting organizadas por certificación.">
+  <header class="page-head">
+    <h1>Notas de estudio</h1>
+    <p>Mis apuntes de pentesting, organizados por certificación. Metodología, comandos y cheatsheets que uso al practicar.</p>
+  </header>
 
   {certs.length === 0 && (
-    <p class="none">nothing yet. the archive waits.</p>
+    <p class="none">Aún no hay notas publicadas.</p>
   )}
 
   {certs.map((cert) => {
     const first = flattenFiles(cert.tree)[0];
     const href = first ? `/certs/${first.slug}` : `/certs/${cert.slug}`;
+    const sections = cert.tree.filter((n) => n.type === 'folder');
     return (
       <article class="cert-card panel">
+        <p class="cert-card__meta">
+          {[cert.meta.issuer, `${cert.count} notas`].filter(Boolean).join(' · ')}
+        </p>
         <a href={`/certs/${cert.slug}`} class="cert-card__title">
           {cert.meta.name}
         </a>
-        <p class="cert-card__meta">
-          {[cert.meta.full, cert.meta.issuer].filter(Boolean).join(' // ')}
-        </p>
+        {cert.meta.full && <p class="cert-card__full">{cert.meta.full}</p>}
         {cert.meta.description && (
           <p class="cert-card__desc">{cert.meta.description}</p>
         )}
+        {sections.length > 0 && (
+          <ul class="tags cert-card__sections">
+            {sections.map((s) => <li><span class="tag">{s.name}</span></li>)}
+          </ul>
+        )}
         <p class="cert-card__foot">
-          <span class="cert-card__count">{cert.count} notas</span>
-          <a href={href}>entrar &rsaquo;</a>
+          <a href={href} class="btn">Empezar a leer →</a>
         </p>
       </article>
     );
@@ -37,49 +46,30 @@ const certs = await getCerts();
 </BaseLayout>
 
 <style>
-  h1 {
-    color: var(--text-dim);
-    font-weight: 400;
-    font-size: 0.88rem;
-    letter-spacing: 0.05em;
-    margin-bottom: 1.5rem;
-  }
-  .none {
-    color: var(--text-dim);
-    font-size: 0.88rem;
-  }
+  .none { color: var(--text-dim); }
 
-  .cert-card {
-    transition: border-color 0.15s ease;
-  }
-  .cert-card:hover { border-color: var(--accent); }
-
-  .cert-card__title {
-    display: inline-block;
-    color: var(--text-bold);
-    font-weight: 700;
-    font-size: 1.15rem;
-    letter-spacing: 0.04em;
-  }
-  .cert-card__title:hover { color: var(--text-bold); }
+  .cert-card { transition: border-color 0.15s ease; }
+  .cert-card:hover { border-color: var(--border-hi); }
 
   .cert-card__meta {
+    font-family: var(--font-mono);
     color: var(--text-dim);
-    font-size: 0.78rem;
-    letter-spacing: 0.03em;
-    margin: 0.3rem 0 0.8rem;
+    font-size: 0.75rem;
+    margin-bottom: 0.4rem;
   }
+  .cert-card__title {
+    display: inline-block;
+    font-family: var(--font-mono);
+    color: var(--text-bold);
+    font-weight: 700;
+    font-size: 1.5rem;
+  }
+  .cert-card__full { color: var(--text); margin: 0 0 0.8rem; }
   .cert-card__desc {
-    color: var(--text);
-    font-size: 0.9rem;
-    margin-bottom: 1rem;
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    margin-bottom: 1.1rem;
   }
-  .cert-card__foot {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin: 0;
-    font-size: 0.82rem;
-  }
-  .cert-card__count { color: var(--text-dim); }
+  .cert-card__sections { margin-bottom: 1.4rem; }
+  .cert-card__foot { margin: 0; }
 </style>

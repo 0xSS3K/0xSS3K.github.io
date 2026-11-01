@@ -1,48 +1,58 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostCard   from '../../components/PostCard.astro';
-import { getCollection } from 'astro:content';
+import { getPosts, readingTime, tagCounts } from '../../lib/posts';
 
-const isDev = import.meta.env.DEV;
+const posts = await getPosts();
+const tags  = tagCounts(posts);
 
-const posts = await getCollection('posts', ({ data }) =>
-  isDev ? true : !data.draft
-);
-
-const sorted = posts.sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-);
+// Group by year, newest first.
+const byYear = new Map<number, typeof posts>();
+for (const post of posts) {
+  const y = post.data.date.getUTCFullYear();
+  byYear.set(y, [...(byYear.get(y) ?? []), post]);
+}
 ---
 
-<BaseLayout title="posts">
-  <h1>// all posts</h1>
+<BaseLayout title="Posts" description="Write-ups de máquinas retiradas de Hack The Box y metodologías de enumeración y pentesting.">
+  <header class="page-head">
+    <h1>Posts</h1>
+    <p>Write-ups de máquinas retiradas y metodologías de enumeración, escritos mientras practico. {posts.length} publicaciones.</p>
+  </header>
 
-  {sorted.length === 0 && (
-    <p class="none">nothing yet. the archive waits.</p>
+  {tags.length > 0 && (
+    <nav class="tag-filter" aria-label="Filtrar por etiqueta">
+      <ul class="tags">
+        {tags.map(t => (
+          <li><a class="tag" href={`/tags/${t.slug}`}>#{t.tag} <span>{t.count}</span></a></li>
+        ))}
+      </ul>
+    </nav>
   )}
 
-  {sorted.map(post => (
-    <PostCard
-      title={post.data.title}
-      date={post.data.date}
-      slug={post.id}
-      description={post.data.description}
-      tags={post.data.tags}
-    />
+  {posts.length === 0 && <p class="none">Aún no hay posts publicados.</p>}
+
+  {[...byYear].map(([year, list]) => (
+    <section class="year">
+      <h2 class="section-label">{year}</h2>
+      {list.map(post => (
+        <PostCard
+          title={post.data.title}
+          date={post.data.date}
+          slug={post.id}
+          description={post.data.description}
+          tags={post.data.tags}
+          minutes={readingTime(post.body)}
+        />
+      ))}
+    </section>
   ))}
 </BaseLayout>
 
 <style>
-  h1 {
-    color: var(--text-dim);
-    font-weight: 400;
-    font-size: 0.88rem;
-    letter-spacing: 0.05em;
-    margin-bottom: 1.5rem;
-  }
-
-  .none {
-    color: var(--text-dim);
-    font-size: 0.88rem;
-  }
+  .tag-filter { margin-bottom: 2.5rem; }
+  .tag-filter .tag span { opacity: 0.6; margin-left: 0.15rem; }
+  .year { margin-bottom: 2.5rem; }
+  .year > :global(.post-card:last-child) { border-bottom: 1px solid var(--border); }
+  .none { color: var(--text-dim); }
 </style>
