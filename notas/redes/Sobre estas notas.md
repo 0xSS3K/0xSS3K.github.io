@@ -13,5 +13,4 @@ Las notas siguen la [malla de la carrera](/certs/redes): cada ramo técnico tien
 
 Cuando un tema conecte con lo ofensivo (por ejemplo, cómo se abusa de un protocolo que estoy estudiando), lo voy a enlazar con las notas de pentesting.
 
-> [!note] En construcción
-> Las notas se irán sumando a medida que avance en las asignaturas.
+<a class="notes-cta" href="/certs/redes#malla-title"><span class="notes-cta__bang" aria-hidden="true">!</span><span class="notes-cta__label">Ir a las notas de la carrera</span><span class="notes-cta__arrow" aria-hidden="true">→</span></a>
