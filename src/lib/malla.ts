@@ -46,8 +46,10 @@ export function relabelCourseFolders(certSlug: string, tree: CertTreeNode[]): vo
     reslug(node, courseSlug(certSlug, course));
   }
 
+  // Loose notes at the section root (e.g. "Sobre estas notas") go first,
+  // then course folders by semester.
   tree.sort((a, b) => {
-    if (a.type !== b.type) return a.type === 'folder' ? -1 : 1;
+    if (a.type !== b.type) return a.type === 'file' ? -1 : 1;
     if (a.order !== b.order) return a.order - b.order;
     return a.name.localeCompare(b.name, 'es');
   });
@@ -75,8 +77,8 @@ export function bySemester(views: CourseView[]): [number, CourseView[]][] {
   return [...map].sort((a, b) => a[0] - b[0]);
 }
 
-/** Top-level folders that are not a course (e.g. "00 Introducción"). */
+/** Top-level notes and folders that are not a course (e.g. "Sobre estas notas"). */
 export function otherSections(cert: Cert): CertTreeNode[] {
   const used = new Set(courseViews(cert).map((v) => v.folder?.slug).filter(Boolean));
-  return cert.tree.filter((n) => n.type === 'folder' && !used.has(n.slug));
+  return cert.tree.filter((n) => !used.has(n.slug));
 }

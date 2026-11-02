@@ -132,7 +132,7 @@ const sections = malla ? otherSections(cert) : cert.tree.filter((n) => n.type ==
     {sections.length > 0 && (
       <ul class="overview-sections">
         {sections.map((section) => {
-          const first = flattenFiles(section.children ?? [])[0];
+          const first = section.type === 'file' ? section : flattenFiles(section.children ?? [])[0];
           return (
             <li>
               {first ? (
