@@ -1,5 +1,5 @@
 ---
-import { SITE_NAME, SITE_DESCRIPTION, AUTHOR, ABOUT } from '../config';
+import { SITE_NAME, SITE_TAGLINE, SITE_DESCRIPTION, AUTHOR, ABOUT } from '../config';
 import '../styles/global.css';
 
 interface Props {
@@ -15,19 +15,24 @@ const {
 } = Astro.props;
 
 const pageTitle = title === SITE_NAME
-  ? `${SITE_NAME} — ${AUTHOR.name} · ${AUTHOR.role}`
+  ? `${SITE_NAME} — ${SITE_TAGLINE}`
   : `${title} · ${SITE_NAME}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
-const person = {
+const site = {
   '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: AUTHOR.name,
-  alternateName: AUTHOR.handle,
-  jobTitle: AUTHOR.role,
+  '@type': 'WebSite',
+  name: SITE_NAME,
+  description: SITE_DESCRIPTION,
   url: Astro.site?.href,
-  address: { '@type': 'PostalAddress', addressCountry: 'CL' },
-  sameAs: ABOUT.links.map((l) => l.href),
+  inLanguage: 'es',
+  author: {
+    '@type': 'Person',
+    name: AUTHOR.name,
+    alternateName: AUTHOR.handle,
+    url: new URL('/about', Astro.site).href,
+    sameAs: ABOUT.links.map((l) => l.href),
+  },
 };
 ---
 
@@ -67,6 +72,6 @@ const person = {
 <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} — posts`} href="/rss.xml" />
 <link rel="sitemap" href="/sitemap-index.xml" />
 
-<script type="application/ld+json" set:html={JSON.stringify(person)} />
+<script type="application/ld+json" set:html={JSON.stringify(site)} />
 
 <!-- No analytics. No external scripts. No tracking. -->

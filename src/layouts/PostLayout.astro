@@ -1,7 +1,7 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import { formatDate, tagSlug } from '../lib/posts';
-import { AUTHOR, ETHICS_NOTE } from '../config';
+import { AUTHOR } from '../config';
 
 interface Props {
   title: string;
@@ -9,9 +9,10 @@ interface Props {
   description?: string;
   tags?: string[];
   minutes?: number;
+  related?: { title: string; slug: string; description?: string }[];
 }
 
-const { title, date, description, tags = [], minutes } = Astro.props;
+const { title, date, description, tags = [], minutes, related = [] } = Astro.props;
 ---
 
 <BaseLayout title={title} description={description} type="article">
@@ -34,10 +35,24 @@ const { title, date, description, tags = [], minutes } = Astro.props;
     <slot />
 
     <footer class="post-footer">
-      <p class="post-footer__ethics">{ETHICS_NOTE}</p>
+      {related.length > 0 && (
+        <section class="related" aria-labelledby="related-title">
+          <h2 id="related-title" class="section-label">sigue aprendiendo</h2>
+          <ul>
+            {related.map(r => (
+              <li>
+                <a href={`/posts/${r.slug}`}>
+                  <span class="related__title">{r.title}</span>
+                  {r.description && <span class="related__desc">{r.description}</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <p class="post-footer__author">
-        Escrito por <a href="/about">{AUTHOR.name} ({AUTHOR.handle})</a>. ¿Comentarios o una oportunidad?
-        Escríbeme por <a href={AUTHOR.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>.
+        ¿Te quedó una duda o encontraste un error? Escríbeme por
+        <a href={AUTHOR.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a> y lo reviso.
       </p>
     </footer>
   </article>
@@ -79,9 +94,23 @@ const { title, date, description, tags = [], minutes } = Astro.props;
     font-size: 0.9rem;
     color: var(--text-dim);
   }
-  .post-footer__ethics {
-    border-left: 2px solid var(--accent);
-    padding-left: 0.9rem;
-  }
   .post-footer__author { margin: 0; }
+
+  .related { margin-bottom: 2.5rem; }
+  .related .section-label { margin-top: 0; }
+  .related ul { list-style: none; padding: 0; display: grid; gap: 0.6rem; }
+  .related li { margin: 0; }
+  .prose .related a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.8rem 1rem;
+    background: var(--bg-panel);
+    text-decoration: none;
+  }
+  .prose .related a:hover { border-color: var(--accent); }
+  .related__title { font-family: var(--font-mono); font-weight: 700; color: var(--text-bold); font-size: 0.95rem; }
+  .related__desc { color: var(--text-dim); font-size: 0.88rem; line-height: 1.5; }
 </style>

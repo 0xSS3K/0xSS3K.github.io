@@ -1,18 +1,20 @@
 export const SITE_NAME = 'SS3K';
+export const SITE_TAGLINE = 'Seguridad ofensiva y redes, paso a paso';
 export const SITE_DESCRIPTION =
-  'Blog y portafolio de Bruno (SS3K): seguridad ofensiva, redes e infraestructura. Write-ups, metodología de pentesting y notas de estudio.';
+  'Write-ups de máquinas, metodologías de pentesting y apuntes de redes explicados paso a paso, para aprender seguridad ofensiva e infraestructura entendiendo el porqué de cada técnica.';
 export const SITE_URL = 'https://0xss3k.github.io';
 export const SITE_LANG = 'es';
 
 // ─── author ─────────────────────────────────────────────────────────────────
-// Who you are, in one glance. Shown on the home hero, /about and the meta tags.
+// Who you are. Only /about presents you; elsewhere the site shows just your
+// name as the author (post byline, footer, meta tags).
 // `email` and `cv` are optional: leave them empty and their buttons disappear.
 export const AUTHOR = {
   name:     'Bruno',
   handle:   'SS3K',
   role:     'Seguridad ofensiva · Redes e infraestructura',
   location: 'Chile',
-  // Status pill on the home page. Empty string hides it.
+  // Status pill on /about. Empty string hides it.
   availability: 'Abierto a prácticas y oportunidades en ciberseguridad',
   email: '',          // e.g. 'contacto@tudominio.cl'
   cv:    '',          // e.g. '/cv.pdf' (drop the file in public/)
@@ -20,17 +22,25 @@ export const AUTHOR = {
   github:   'https://github.com/0xSS3K',
 };
 
+// Home hero. About the reader and what they get, not about you.
 export const HERO_LEAD =
-  'Empecé aprendiendo seguridad ofensiva por mi cuenta y eso me llevó a la infraestructura que hay detrás. Ahora estudio Ingeniería en Redes y Telecomunicaciones y aquí documento lo que aprendo: write-ups, metodología de pentesting y apuntes de la carrera.';
+  'Write-ups de máquinas, metodologías de pentesting y apuntes de redes explicados paso a paso. Para quien está aprendiendo seguridad ofensiva e infraestructura y quiere entender el porqué detrás de cada técnica.';
 
-// "Ahora mismo": short, current status lines. Shown in the home terminal and on /about.
+// What the reader gets here. Shown in the home terminal as a README.
+export const VALUE = [
+  'write-ups paso a paso de máquinas retiradas',
+  'metodologías que puedes llevar a tus labs',
+  'apuntes y cheatsheets para repasar',
+];
+
+// "Ahora mismo": short, current status lines. Shown on /about.
 export const NOW = [
   'Matriculado en Ingeniería en Redes y Telecomunicaciones (inicio 2027)',
   'Preparando la certificación CPTS de Hack The Box',
   'Publicando write-ups de máquinas retiradas',
 ];
 
-// Areas of work. Shown as cards on the home page and as skills on /about.
+// Areas of work. Shown as skills on /about.
 // `note` adds a small badge next to the area name (e.g. 'en formación').
 export const FOCUS: { area: string; slug: string; note?: string; items: string[] }[] = [
   {
@@ -85,7 +95,7 @@ export const ABOUT = {
     'Soy Bruno, de Chile. Llegué a la ciberseguridad por curiosidad: empecé a aprender seguridad ofensiva por mi cuenta, a base de laboratorios, CTFs y mucha documentación, y no he parado desde entonces.',
     'Rompiendo máquinas me di cuenta de que lo que más me atrae es la infraestructura que hay debajo: cómo se comunican los equipos, cómo se segmenta una red y cómo se diseña algo para que resista. Por eso decidí estudiar Ingeniería en Redes y Telecomunicaciones: quiero entender a fondo lo que hoy aprendo a atacar.',
     'He reportado vulnerabilidades a organizaciones públicas y privadas, participo en CTFs y practico de forma constante en Hack The Box. Casi todo lo que sé viene de probar, fallar y volver a intentarlo.',
-    'Este blog es mi cuaderno abierto: write-ups de máquinas retiradas, metodología de pentesting, mis notas para la CPTS y los apuntes de la carrera.',
+    'Escribo este blog para que lo que aprendo le sirva a alguien más: write-ups de máquinas retiradas, metodologías de pentesting, mis notas de la CPTS y los apuntes de la carrera, explicados como me habría gustado encontrarlos cuando empecé.',
   ],
 
   // Highlights for the "Experiencia" block on /about.

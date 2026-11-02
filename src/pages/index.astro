@@ -2,21 +2,44 @@
 import BaseLayout  from '../layouts/BaseLayout.astro';
 import GlitchTitle from '../components/GlitchTitle.astro';
 import PostCard    from '../components/PostCard.astro';
-import { getPosts, readingTime } from '../lib/posts';
+import { getPosts, readingTime, tagCounts, tagSlug, formatDate } from '../lib/posts';
 import { getCerts } from '../lib/certs';
-import { SITE_NAME, AUTHOR, HERO_LEAD, NOW, FOCUS } from '../config';
+import { SITE_NAME, SITE_TAGLINE, HERO_LEAD, VALUE } from '../config';
 
 const posts  = await getPosts();
 const latest = posts.slice(0, 4);
 const certs  = await getCerts();
+const topics = tagCounts(posts).slice(0, 12);
 
-const noteCount    = certs.reduce((n, c) => n + c.count, 0);
-const writeupCount = posts.filter(p => p.data.tags.some(t => t.toLowerCase() === 'writeup')).length;
+const withTag   = (tag: string) => posts.filter(p => p.data.tags.some(t => tagSlug(t) === tag)).length;
+const noteCount = certs.reduce((n, c) => n + c.count, 0);
 
-const stats = [
-  { value: posts.length, label: 'posts publicados' },
-  { value: writeupCount, label: 'write-ups de HTB' },
-  { value: noteCount,    label: 'notas de estudio' },
+// "Por dónde empezar": the three kinds of content, each with how much there is.
+const paths = [
+  {
+    kicker: 'practica',
+    title: 'Write-ups',
+    count: withTag('writeup'),
+    unit: 'máquinas',
+    desc: 'Máquinas retiradas de Hack The Box resueltas paso a paso, del primer escaneo hasta root.',
+    href: '/tags/writeup',
+  },
+  {
+    kicker: 'aplica',
+    title: 'Metodologías',
+    count: withTag('enumeracion'),
+    unit: 'guías',
+    desc: 'Guías de enumeración y ataque que puedes llevar tal cual a tus propios labs.',
+    href: '/tags/enumeracion',
+  },
+  {
+    kicker: 'repasa',
+    title: 'Notas de estudio',
+    count: noteCount,
+    unit: 'notas',
+    desc: 'Apuntes de pentesting y de redes organizados por tema, con comandos y cheatsheets.',
+    href: '/certs',
+  },
 ];
 ---
 
@@ -24,50 +47,61 @@ const stats = [
   <!-- ── Hero ─────────────────────────────────────────────────────── -->
   <section class="hero">
     <div class="hero__text">
-      <p class="hero__eyebrow">{AUTHOR.name} · {AUTHOR.role} · {AUTHOR.location}</p>
+      <p class="hero__eyebrow">{SITE_TAGLINE.toLowerCase()}</p>
       <GlitchTitle title={SITE_NAME} />
       <!-- Edit HERO_LEAD in src/config.ts -->
       <p class="hero__lead">{HERO_LEAD}</p>
 
-      {AUTHOR.availability && (
-        <p class="status"><span class="status__dot" aria-hidden="true"></span>{AUTHOR.availability}</p>
-      )}
-
       <div class="hero__cta">
-        <a href="/posts" class="btn btn--primary">Ver write-ups →</a>
-        <a href="/about" class="btn">Sobre mí</a>
-        {AUTHOR.cv && <a href={AUTHOR.cv} class="btn">Descargar CV</a>}
-        <a href={AUTHOR.linkedin} class="btn" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        <a href={AUTHOR.github} class="btn" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="/posts" class="btn btn--primary">Leer write-ups →</a>
+        <a href="/certs" class="btn">Explorar notas</a>
+        <a href="/rss.xml" class="btn">Suscribirse (RSS)</a>
       </div>
     </div>
 
-    <!-- Terminal card: same data as /about, presented as a shell session. -->
-    <div class="term" role="img" aria-label={`${AUTHOR.name}: ${NOW.join('. ')}`}>
+    <!-- Terminal card: what the reader finds here, presented as a shell session. -->
+    <div class="term" role="img" aria-label={`${SITE_NAME}: ${VALUE.join(', ')}.`}>
       <div class="term__bar" aria-hidden="true">
         <span></span><span></span><span></span>
         <p>ss3k@blog: ~</p>
       </div>
       <div class="term__body" aria-hidden="true">
-        <p><span class="term__ps">$</span> whoami</p>
-        <p class="term__out">{AUTHOR.name.toLowerCase()} — {AUTHOR.role.toLowerCase()}</p>
-        <p><span class="term__ps">$</span> cat ahora.txt</p>
+        <p><span class="term__ps">$</span> ls ~/ss3k</p>
+        <p class="term__out term__dirs"><span>write-ups/</span><span>metodologias/</span><span>notas/</span></p>
+        <p><span class="term__ps">$</span> cat README.md</p>
         <div class="term__out">
-          {NOW.map(line => <p><span class="term__arrow">→</span> {line}</p>)}
+          {VALUE.map(line => <p><span class="term__arrow">→</span> {line}</p>)}
         </div>
-        <p><span class="term__ps">$</span> ls ./focus</p>
-        <p class="term__out term__dirs">{FOCUS.map(f => <span>{f.slug}/</span>)}</p>
+        {posts[0] && (
+          <Fragment>
+            <p><span class="term__ps">$</span> tail -n 1 posts.log</p>
+            <p class="term__out">{formatDate(posts[0].data.date)} · {posts[0].data.title}</p>
+          </Fragment>
+        )}
         <p><span class="term__ps">$</span> <span class="term__cursor"></span></p>
       </div>
     </div>
   </section>
 
-  <!-- ── Stats ────────────────────────────────────────────────────── -->
-  <ul class="stats" aria-label="Actividad del blog">
-    {stats.map(s => (
-      <li><strong>{s.value}</strong><span>{s.label}</span></li>
-    ))}
-  </ul>
+  <!-- ── Where to start ───────────────────────────────────────────── -->
+  <section class="start" aria-labelledby="start-title">
+    <h2 id="start-title" class="section-label">por dónde empezar</h2>
+    <ul class="paths">
+      {paths.map(p => (
+        <li>
+          <a href={p.href} class="path">
+            <span class="path__kicker">{p.kicker}</span>
+            <span class="path__title">{p.title}</span>
+            <span class="path__desc">{p.desc}</span>
+            <span class="path__foot">
+              <span>{p.count} {p.unit}</span>
+              <span class="path__go" aria-hidden="true">→</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
 
   <div class="columns">
     <!-- ── Latest posts ─────────────────────────────────────────────── -->
@@ -87,24 +121,22 @@ const stats = [
       <p class="see-all"><a href="/posts">Ver todas las publicaciones →</a></p>
     </section>
 
-    <!-- ── Sidebar: focus + notes ───────────────────────────────────── -->
+    <!-- ── Sidebar: topics + notes ──────────────────────────────────── -->
     <aside class="side">
-      <h2 class="section-label">áreas de trabajo</h2>
-      <ul class="focus">
-        {FOCUS.map(f => (
-          <li class="focus__item">
-            <h3>{f.area}{f.note && <span class="badge">{f.note}</span>}</h3>
-            <p>{f.items.join(' · ')}</p>
-          </li>
+      <h2 class="section-label">explorar por tema</h2>
+      <ul class="tags topics">
+        {topics.map(t => (
+          <li><a class="tag" href={`/tags/${t.slug}`}>#{t.tag} <span>{t.count}</span></a></li>
         ))}
       </ul>
 
+      <h2 class="section-label">notas de estudio</h2>
       {certs.map(cert => (
         <a href={`/certs/${cert.slug}`} class="notes-card">
-          <span class="notes-card__kicker">{cert.meta.kind === 'carrera' ? 'apuntes de la carrera' : 'notas de certificación'}</span>
+          <span class="notes-card__kicker">{cert.meta.kind === 'carrera' ? 'redes y telecomunicaciones' : 'pentesting'}</span>
           <span class="notes-card__title">{cert.meta.name}</span>
-          <span class="notes-card__desc">{cert.meta.full} · {cert.count} {cert.count === 1 ? 'nota' : 'notas'}</span>
-          <span class="notes-card__go">Explorar notas →</span>
+          <span class="notes-card__desc">{cert.meta.description}</span>
+          <span class="notes-card__go">{cert.count} {cert.count === 1 ? 'nota' : 'notas'} →</span>
         </a>
       ))}
     </aside>
@@ -134,29 +166,7 @@ const stats = [
     line-height: 1.7;
     color: var(--text);
     max-width: 52ch;
-    margin: 1.1rem 0 1.4rem;
-  }
-
-  .status {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--text);
-    border: 1px solid var(--border);
-    background: var(--bg-panel);
-    border-radius: 999px;
-    padding: 0.35rem 0.85rem;
-    margin-bottom: 1.6rem;
-  }
-  .status__dot {
-    flex-shrink: 0;
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: var(--ok);
-    box-shadow: 0 0 0 3px var(--ok-ring);
+    margin: 1.1rem 0 1.6rem;
   }
 
   .hero__cta {
@@ -230,34 +240,54 @@ const stats = [
   }
   @keyframes blink { 50% { opacity: 0; } }
 
-  /* ── Stats ────────────────────────────────────────────────────── */
-  .stats {
+  /* ── Where to start ───────────────────────────────────────────── */
+  .start { margin-bottom: 3.5rem; }
+  .paths {
     list-style: none;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+  .path {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    height: 100%;
+    padding: 1.1rem 1.2rem;
     border: 1px solid var(--border);
     border-radius: 6px;
     background: var(--bg-panel);
-    margin-bottom: 3.5rem;
-  }
-  .stats li {
-    padding: 1.1rem 1.25rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-  }
-  .stats li + li { border-left: 1px solid var(--border); }
-  .stats strong {
-    font-family: var(--font-mono);
-    font-size: 1.6rem;
     color: var(--text-bold);
-    line-height: 1.2;
   }
-  .stats span {
+  .path:hover { border-color: var(--accent); color: var(--text-bold); }
+  .path__kicker {
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.06em;
+  }
+  .path__title {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+  .path__desc {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    line-height: 1.55;
+    flex: 1;
+  }
+  .path__foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
     color: var(--text-dim);
   }
+  .path__go { color: var(--accent); transition: transform 0.15s ease; }
+  .path:hover .path__go { transform: translateX(4px); }
 
   /* ── Two-column body ──────────────────────────────────────────── */
   .columns {
@@ -276,39 +306,8 @@ const stats = [
   .see-all a { color: var(--accent); }
   .none { color: var(--text-dim); }
 
-  .focus {
-    list-style: none;
-    display: grid;
-    gap: 0.6rem;
-    margin-bottom: 1.5rem;
-  }
-  .focus__item {
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 0.85rem 1rem;
-    background: var(--bg-panel);
-  }
-  .focus__item h3 {
-    font-size: 0.86rem;
-    margin: 0 0 0.25rem;
-  }
-  .focus__item p {
-    font-size: 0.86rem;
-    color: var(--text-dim);
-    margin: 0;
-    line-height: 1.55;
-  }
-
-  .badge {
-    margin-left: 0.5rem;
-    font-size: 0.64rem;
-    font-weight: 400;
-    color: var(--accent);
-    border: 1px solid var(--accent);
-    border-radius: 999px;
-    padding: 0 0.4rem;
-    vertical-align: 0.1rem;
-  }
+  .topics { margin-bottom: 2.25rem; }
+  .topics .tag span { opacity: 0.6; margin-left: 0.15rem; }
 
   .notes-card {
     margin-bottom: 0.75rem;
@@ -345,12 +344,10 @@ const stats = [
   @media (max-width: 880px) {
     .hero { grid-template-columns: 1fr; gap: 2rem; padding-top: 0.5rem; }
     .columns { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 520px) {
-    .stats { grid-template-columns: 1fr; }
-    .stats li + li { border-left: none; border-top: 1px solid var(--border); }
+    .paths { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
     .term__cursor { animation: none; }
+    .path__go { transition: none; }
   }
 </style>
