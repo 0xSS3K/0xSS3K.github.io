@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { ABOUT, AUTHOR, NOW, FOCUS, CERTS } from '../config';
+import { ABOUT, AUTHOR, NOW, FOCUS, CERTS, EDUCATION } from '../config';
+
+const certs = Object.entries(CERTS).filter(([, c]) => c.kind !== 'carrera');
 ---
 
 <BaseLayout title="Sobre mí" description={`${AUTHOR.name} (${AUTHOR.handle}) — ${AUTHOR.role}, ${AUTHOR.location}.`}>
@@ -29,6 +31,23 @@ import { ABOUT, AUTHOR, NOW, FOCUS, CERTS } from '../config';
   </section>
 
   <section class="block">
+    <h2 class="section-label">formación</h2>
+    <ul class="edu">
+      {EDUCATION.map(e => (
+        <li>
+          <div class="edu__head">
+            <h3>{e.title}</h3>
+            {e.period && <span>{e.period}</span>}
+          </div>
+          {e.institution && <p class="edu__inst">{e.institution}</p>}
+          <p>{e.detail}</p>
+          {e.notes && <a href={`/certs/${e.notes}`} class="edu__link">Ver mis apuntes →</a>}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="block">
     <h2 class="section-label">experiencia</h2>
     <ul class="timeline">
       {ABOUT.highlights.map(h => (
@@ -45,7 +64,7 @@ import { ABOUT, AUTHOR, NOW, FOCUS, CERTS } from '../config';
     <dl class="skills">
       {FOCUS.map(f => (
         <div class="skills__row">
-          <dt>{f.area}</dt>
+          <dt>{f.area}{f.note && <span class="badge">{f.note}</span>}</dt>
           <dd>
             <ul class="tags">{f.items.map(i => <li><span class="tag">{i}</span></li>)}</ul>
           </dd>
@@ -57,7 +76,7 @@ import { ABOUT, AUTHOR, NOW, FOCUS, CERTS } from '../config';
   <section class="block">
     <h2 class="section-label">certificaciones</h2>
     <ul class="certs">
-      {Object.entries(CERTS).map(([slug, c]) => (
+      {certs.map(([slug, c]) => (
         <li>
           <a href={`/certs/${slug}`}><strong>{c.name}</strong> — {c.full}</a>
           <span>{c.issuer} · en preparación</span>
@@ -135,6 +154,37 @@ import { ABOUT, AUTHOR, NOW, FOCUS, CERTS } from '../config';
     color: var(--text-bold);
   }
   .skills .tag { color: var(--text); }
+  .badge {
+    display: inline-block;
+    margin-left: 0.5rem;
+    font-size: 0.66rem;
+    font-weight: 400;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    padding: 0 0.45rem;
+    vertical-align: 0.1rem;
+  }
+
+  .edu { list-style: none; display: grid; gap: 0.8rem; }
+  .edu li {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-panel);
+    padding: 1rem 1.1rem;
+  }
+  .edu__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem 1rem;
+    flex-wrap: wrap;
+  }
+  .edu h3 { font-size: 0.98rem; margin: 0; }
+  .edu__head span { font-family: var(--font-mono); font-size: 0.74rem; color: var(--accent); }
+  .edu__inst { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-dim); margin: 0.15rem 0 0; }
+  .edu li > p:not(.edu__inst) { font-size: 0.95rem; color: var(--text); margin: 0.6rem 0 0; }
+  .edu__link { display: inline-block; margin-top: 0.6rem; font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent); }
 
   .certs { list-style: none; display: grid; gap: 0.6rem; }
   .certs li {

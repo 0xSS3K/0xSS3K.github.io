@@ -93,7 +93,7 @@ const stats = [
       <ul class="focus">
         {FOCUS.map(f => (
           <li class="focus__item">
-            <h3>{f.area}</h3>
+            <h3>{f.area}{f.note && <span class="badge">{f.note}</span>}</h3>
             <p>{f.items.join(' · ')}</p>
           </li>
         ))}
@@ -101,9 +101,9 @@ const stats = [
 
       {certs.map(cert => (
         <a href={`/certs/${cert.slug}`} class="notes-card">
-          <span class="notes-card__kicker">notas de estudio</span>
+          <span class="notes-card__kicker">{cert.meta.kind === 'carrera' ? 'apuntes de la carrera' : 'notas de certificación'}</span>
           <span class="notes-card__title">{cert.meta.name}</span>
-          <span class="notes-card__desc">{cert.meta.full} — {cert.count} notas sobre metodología de pentesting.</span>
+          <span class="notes-card__desc">{cert.meta.full} · {cert.count} {cert.count === 1 ? 'nota' : 'notas'}</span>
           <span class="notes-card__go">Explorar notas →</span>
         </a>
       ))}
@@ -156,7 +156,7 @@ const stats = [
     height: 0.5rem;
     border-radius: 50%;
     background: var(--ok);
-    box-shadow: 0 0 0 3px #6fcf8f26;
+    box-shadow: 0 0 0 3px var(--ok-ring);
   }
 
   .hero__cta {
@@ -166,7 +166,14 @@ const stats = [
   }
 
   /* ── Terminal card ────────────────────────────────────────────── */
+  /* The terminal stays dark in both themes: it re-pins the tokens it uses. */
   .term {
+    --text-bold: #f4f4f5;
+    --text-dim:  #8b8b92;
+    --border:    #232327;
+    --border-hi: #34343a;
+    --bg-panel:  #111113;
+    --accent:    #d9a441;
     background: #0e0e10;
     border: 1px solid var(--border-hi);
     border-radius: 8px;
@@ -292,7 +299,19 @@ const stats = [
     line-height: 1.55;
   }
 
+  .badge {
+    margin-left: 0.5rem;
+    font-size: 0.64rem;
+    font-weight: 400;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    padding: 0 0.4rem;
+    vertical-align: 0.1rem;
+  }
+
   .notes-card {
+    margin-bottom: 0.75rem;
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
@@ -300,7 +319,7 @@ const stats = [
     border-left: 2px solid var(--accent);
     border-radius: 6px;
     padding: 1rem 1.1rem;
-    background: linear-gradient(135deg, #d9a4410d, transparent 60%), var(--bg-panel);
+    background: linear-gradient(135deg, var(--accent-wash), transparent 60%), var(--bg-panel);
   }
   .notes-card:hover { border-color: var(--accent); }
   .notes-card__kicker {

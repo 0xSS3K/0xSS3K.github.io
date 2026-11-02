@@ -24,11 +24,56 @@
   --glitch-r:   #ff3b5c;   /* glitch red channel   (use sparingly) */
   --glitch-c:   #3fd8e6;   /* glitch cyan channel  (use sparingly) */
 
+  --on-accent:   #141414;  /* text on amber buttons */
+  --accent-hi:   #e8b553;  /* amber button hover */
+  --accent-line: #d9a44166; /* prose link underline */
+  --accent-wash: #d9a4410d; /* faint amber tint on highlight cards */
+  --ok-ring:     #6fcf8f26;
+  --header-bg:   #0b0b0ccc;
+  --dot:         #ffffff10; /* background dot grid */
+  --scrim:       rgba(0, 0, 0, 0.6);
+
   --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', monospace;
   --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --content-width: 760px;
   --wide-width:    1040px;
   --line-height: 1.7;
+}
+
+/* ── Light theme: warm "paper" palette, same structure ───────────────
+   Toggled by the header button; the choice is stored in localStorage and
+   applied before first paint by the inline script in BaseHead. */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg:         #f3f0e8;
+  --bg-panel:   #faf8f3;
+  --bg-elev:    #e9e5da;
+  --border:     #dcd6c8;
+  --border-hi:  #c6bead;
+  --text:       #2b2925;
+  --text-dim:   #66625a;
+  --text-bold:  #141311;
+  --accent:     #87590a;
+  --ok:         #2e8b57;
+  --glitch-r:   #c42340;
+  --glitch-c:   #0e7c86;
+
+  --on-accent:   #ffffff;
+  --accent-hi:   #6f4906;
+  --accent-line: #87590a66;
+  --accent-wash: #87590a12;
+  --ok-ring:     #2e8b5726;
+  --header-bg:   #f3f0e8d9;
+  --dot:         #0000001c;
+  --scrim:       rgba(0, 0, 0, 0.35);
+}
+
+/* Smooth the switch, but never on first paint (class added after load). */
+.theme-ready body,
+.theme-ready .site-header,
+.theme-ready .panel {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 /* ── Reset / base ─────────────────────────────────────────────────── */
@@ -63,7 +108,7 @@ body::before {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background-image: radial-gradient(#ffffff10 1px, transparent 1px);
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
   background-size: 22px 22px;
   mask-image: linear-gradient(to bottom, #000 0%, transparent 60%);
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 60%);
@@ -71,7 +116,7 @@ body::before {
 
 body > * { position: relative; z-index: 1; }
 
-::selection { background: var(--accent); color: #111; }
+::selection { background: var(--accent); color: var(--on-accent); }
 
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -154,10 +199,10 @@ a:hover { color: var(--accent); }
 .btn--primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #141414;
+  color: var(--on-accent);
   font-weight: 700;
 }
-.btn--primary:hover { background: #e8b553; border-color: #e8b553; color: #141414; }
+.btn--primary:hover { background: var(--accent-hi); border-color: var(--accent-hi); color: var(--on-accent); }
 
 /* ── Panel / card container ───────────────────────────────────────── */
 .panel {
@@ -231,7 +276,7 @@ pre {
 .prose a {
   color: var(--accent);
   text-decoration: underline;
-  text-decoration-color: #d9a44166;
+  text-decoration-color: var(--accent-line);
   text-underline-offset: 3px;
 }
 .prose a:hover { text-decoration-color: var(--accent); }

@@ -36,6 +36,17 @@ const person = {
 <meta name="generator" content={Astro.generator} />
 <meta name="theme-color" content="#0b0b0c" />
 
+<!-- Apply the saved theme before first paint (dark by default). -->
+<script is:inline>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('theme'); } catch (e) {}
+    var light = t === 'light';
+    document.documentElement.dataset.theme = light ? 'light' : 'dark';
+    if (light) document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f3f0e8');
+  })();
+</script>
+
 <title>{pageTitle}</title>
 <meta name="description" content={description} />
 <meta name="author" content={`${AUTHOR.name} (${AUTHOR.handle})`} />

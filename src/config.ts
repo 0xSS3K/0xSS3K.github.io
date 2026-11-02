@@ -1,6 +1,6 @@
 export const SITE_NAME = 'SS3K';
 export const SITE_DESCRIPTION =
-  'Blog y portafolio de Bruno (SS3K): pentesting, write-ups de laboratorios, metodología y notas de estudio sobre seguridad ofensiva.';
+  'Blog y portafolio de Bruno (SS3K): seguridad ofensiva, redes e infraestructura. Write-ups, metodología de pentesting y notas de estudio.';
 export const SITE_URL = 'https://0xss3k.github.io';
 export const SITE_LANG = 'es';
 
@@ -10,7 +10,7 @@ export const SITE_LANG = 'es';
 export const AUTHOR = {
   name:     'Bruno',
   handle:   'SS3K',
-  role:     'Pentester junior · Seguridad ofensiva',
+  role:     'Seguridad ofensiva · Redes e infraestructura',
   location: 'Chile',
   // Status pill on the home page. Empty string hides it.
   availability: 'Abierto a prácticas y oportunidades en ciberseguridad',
@@ -21,17 +21,18 @@ export const AUTHOR = {
 };
 
 export const HERO_LEAD =
-  'Me dedico a la seguridad ofensiva: entender cómo fallan los sistemas para ayudar a protegerlos. Aquí documento lo que aprendo con write-ups, metodología y notas de pentesting.';
+  'Empecé aprendiendo seguridad ofensiva por mi cuenta y eso me llevó a la infraestructura que hay detrás. Ahora estudio Ingeniería en Redes y Telecomunicaciones y aquí documento lo que aprendo: write-ups, metodología de pentesting y apuntes de la carrera.';
 
 // "Ahora mismo": short, current status lines. Shown in the home terminal and on /about.
 export const NOW = [
+  'Matriculado en Ingeniería en Redes y Telecomunicaciones (inicio 2027)',
   'Preparando la certificación CPTS de Hack The Box',
-  'Iniciando estudios formales en 2027',
   'Publicando write-ups de máquinas retiradas',
 ];
 
 // Areas of work. Shown as cards on the home page and as skills on /about.
-export const FOCUS = [
+// `note` adds a small badge next to the area name (e.g. 'en formación').
+export const FOCUS: { area: string; slug: string; note?: string; items: string[] }[] = [
   {
     area: 'Pentesting web',
     slug: 'web',
@@ -52,13 +53,39 @@ export const FOCUS = [
     slug: 'recon',
     items: ['Nmap', 'ffuf', 'sqlmap', 'Metasploit', 'Hashcat', 'Python'],
   },
+  {
+    area: 'Redes e infraestructura',
+    slug: 'redes',
+    note: 'en formación',
+    items: ['Modelo OSI y TCP/IP', 'Enrutamiento y switching', 'Servicios de red', 'Telecomunicaciones'],
+  },
+];
+
+// Formal and self-taught education. Shown on /about. `notes` links to a notes
+// section (folder slug under notas/); `institution` and `period` are optional.
+export const EDUCATION: { title: string; institution?: string; period?: string; detail: string; notes?: string }[] = [
+  {
+    title: 'Ingeniería en Redes y Telecomunicaciones',
+    institution: '',   // e.g. nombre de tu universidad o instituto
+    period: 'Desde 2027',
+    detail: 'Elegí esta carrera para sumar a la seguridad ofensiva una base sólida en infraestructura: redes, enrutamiento, telecomunicaciones y sistemas.',
+    notes: 'redes',
+  },
+  {
+    title: 'Seguridad ofensiva (autodidacta)',
+    institution: 'Hack The Box Academy, CTFs y laboratorios propios',
+    period: 'En curso',
+    detail: 'Ruta de pentesting completa: reconocimiento, ataques web, Active Directory, post-explotación y escalada de privilegios.',
+    notes: 'cpts',
+  },
 ];
 
 export const ABOUT = {
   intro: [
-    'Soy Bruno, de Chile. Me formé en seguridad ofensiva de manera autodidacta, a base de laboratorios, CTFs y mucha documentación, y sigo aprendiendo a diario.',
+    'Soy Bruno, de Chile. Llegué a la ciberseguridad por curiosidad: empecé a aprender seguridad ofensiva por mi cuenta, a base de laboratorios, CTFs y mucha documentación, y no he parado desde entonces.',
+    'Rompiendo máquinas me di cuenta de que lo que más me atrae es la infraestructura que hay debajo: cómo se comunican los equipos, cómo se segmenta una red y cómo se diseña algo para que resista. Por eso decidí estudiar Ingeniería en Redes y Telecomunicaciones: quiero entender a fondo lo que hoy aprendo a atacar.',
     'He reportado vulnerabilidades a organizaciones públicas y privadas, participo en CTFs y practico de forma constante en Hack The Box. Casi todo lo que sé viene de probar, fallar y volver a intentarlo.',
-    'Este blog es mi cuaderno abierto: write-ups de máquinas retiradas, metodologías de enumeración y las notas que voy construyendo para la CPTS. Lo escribo para ordenar lo que aprendo y para que le sirva a quien venga detrás.',
+    'Este blog es mi cuaderno abierto: write-ups de máquinas retiradas, metodología de pentesting, mis notas para la CPTS y los apuntes de la carrera.',
   ],
 
   // Highlights for the "Experiencia" block on /about.
@@ -83,14 +110,15 @@ export const NAV_ORNAMENT = '❋';
 
 // ─── certs ──────────────────────────────────────────────────────────────────
 // Editable metadata per certification. The KEY must equal the cert's folder
-// slug under notas/ (e.g. notas/cpts/ → key "cpts"). To add a new cert: drop
-// its notes under notas/<slug>/ and add an entry here. A cert with notes but
+// slug under notas/ (e.g. notas/cpts/ → key "cpts"). To add a new cert or
+// subject area: drop its notes under notas/<slug>/ and add an entry here. A cert with notes but
 // no entry here still renders, falling back to an upper-cased slug as its name.
 export interface CertMeta {
   name: string;          // short display name, e.g. "CPTS"
   full?: string;         // expanded title
   issuer?: string;       // awarding body
   description?: string;  // one-line blurb for the /certs landing cards
+  kind?: 'cert' | 'carrera'; // 'carrera' = university notes (default 'cert')
 }
 
 export const CERTS: Record<string, CertMeta> = {
@@ -99,5 +127,12 @@ export const CERTS: Record<string, CertMeta> = {
     full: 'Certified Penetration Testing Specialist',
     issuer: 'Hack The Box',
     description: 'Notas, metodología y write-ups del recorrido CPTS: recon, web, AD, post-explotación y reporte.',
+  },
+  redes: {
+    name: 'Redes y Telecom',
+    full: 'Ingeniería en Redes y Telecomunicaciones',
+    issuer: 'Carrera universitaria',
+    kind: 'carrera',
+    description: 'Apuntes de la carrera: fundamentos de redes, enrutamiento y switching, telecomunicaciones y sistemas, siempre con la mirada puesta en la seguridad.',
   },
 };
