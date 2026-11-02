@@ -11,9 +11,11 @@ interface Props {
   activeSlug?: string;
   title?: string;
   description?: string;
+  /** Drop the reading-width cap (overview pages with a malla grid). */
+  wide?: boolean;
 }
 
-const { cert, activeSlug, title, description } = Astro.props;
+const { cert, activeSlug, title, description, wide = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -44,7 +46,7 @@ const { cert, activeSlug, title, description } = Astro.props;
       </aside>
 
       <main class="cert-main">
-        <article class="prose">
+        <article class:list={['prose', { wide }]}>
           <slot />
         </article>
       </main>
@@ -117,6 +119,7 @@ const { cert, activeSlug, title, description } = Astro.props;
     max-width: 80ch;
     margin-inline: auto;
   }
+  .cert-main .prose.wide { max-width: none; }
 
   /* Prose link tone, matching PostLayout. */
   .prose :global(a)        { color: var(--accent); }

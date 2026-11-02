@@ -1,36 +1,45 @@
 ---
 import { render } from 'astro:content';
 import CertLayout from '../../layouts/CertLayout.astro';
+import MallaGrid from '../../components/MallaGrid.astro';
 import { getCerts, getCert } from '../../lib/certs';
 import { flattenFiles, type CertTreeNode } from '../../lib/cert-tree';
+import { mallaFor, courseViews, otherSections, type CourseView } from '../../lib/malla';
 
 export async function getStaticPaths() {
   const certs = await getCerts();
   const paths: Array<{
     params: { slug: string };
-    props: { certSlug: string; node: CertTreeNode | null };
+    props: { certSlug: string; node: CertTreeNode | null; course?: CourseView };
   }> = [];
 
   for (const cert of certs) {
     // Cert root → overview page.
     paths.push({ params: { slug: cert.slug }, props: { certSlug: cert.slug, node: null } });
     // One page per note.
+    const taken = new Set<string>();
     for (const node of flattenFiles(cert.tree)) {
       paths.push({ params: { slug: node.slug }, props: { certSlug: cert.slug, node } });
+      taken.add(node.slug);
+    }
+    // One page per course when the section has a malla.
+    for (const course of courseViews(cert)) {
+      if (taken.has(course.slug)) continue;
+      paths.push({ params: { slug: course.slug }, props: { certSlug: cert.slug, node: null, course } });
     }
   }
   return paths;
 }
 
-const { certSlug, node } = Astro.props;
+const { certSlug, node, course } = Astro.props;
 const cert = (await getCert(certSlug))!;
+const malla = mallaFor(cert.slug);
 
 // ── Note page ───────────────────────────────────────────────────────────
 const entry = node?.entry;
 const { Content } = entry ? await render(entry as any) : { Content: null };
 
 const tags = (entry?.data?.tags ?? []) as string[];
-const tagStr = tags.map((t) => `tag:${t}`).join(' // ');
 
 // Breadcrumb: ancestor folder names along the active slug (cert excluded).
 function trail(nodes: CertTreeNode[], slug: string, acc: string[] = []): string[] {
@@ -44,15 +53,29 @@ function trail(nodes: CertTreeNode[], slug: string, acc: string[] = []): string[
 }
 const crumbs = node ? trail(cert.tree, node.slug) : [];
 
-const heading = node ? node.name : (cert.meta.full ?? cert.meta.name);
-const pageTitle = node ? `${node.name} · ${cert.meta.name}` : cert.meta.name;
+// Path of a note inside its course folder, for the course page list.
+function subPath(note: CertTreeNode, folder: CertTreeNode): string {
+  return trail(folder.children ?? [], note.slug).join(' / ');
+}
+
+const heading = node ? node.name : course ? course.course.name : (cert.meta.full ?? cert.meta.name);
+const pageTitle = node
+  ? `${node.name} · ${cert.meta.name}`
+  : course ? `${course.course.name} · ${cert.meta.name}` : cert.meta.name;
+const description = node
+  ? undefined
+  : course ? `Apuntes de ${course.course.name}.` : cert.meta.description;
+
+const views = malla ? courseViews(cert) : [];
+const sections = malla ? otherSections(cert) : cert.tree.filter((n) => n.type === 'folder');
 ---
 
 <CertLayout
   cert={cert}
-  activeSlug={node ? node.slug : undefined}
+  activeSlug={node ? node.slug : course?.folder?.slug}
   title={pageTitle}
-  description={node ? undefined : cert.meta.description}
+  description={description}
+  wide={!node && !course && !!malla}
 >
   {node ? (
     <Fragment>
@@ -61,9 +84,42 @@ const pageTitle = node ? `${node.name} · ${cert.meta.name}` : cert.meta.name;
           <p class="note-trail">{crumbs.join(' / ')}</p>
         )}
         <h1>{heading}</h1>
-        {tagStr && <p class="post-meta">{tagStr}</p>}
+        {tags.length > 0 && (
+          <ul class="tags">{tags.map((t) => <li><span class="tag">#{t.toLowerCase()}</span></li>)}</ul>
+        )}
       </header>
       <Content />
+    </Fragment>
+  ) : course ? (
+    <Fragment>
+      <header class="note-header">
+        <p class="note-trail"><a href={`/certs/${cert.slug}`}>← malla</a> / {course.course.semester}° semestre</p>
+        <h1>{heading}</h1>
+        <p class="post-meta">
+          {course.notes.length} {course.notes.length === 1 ? 'nota' : 'notas'}
+          {course.course.cert && <span> · con certificación asociada</span>}
+        </p>
+      </header>
+      {course.notes.length > 0 ? (
+        <ul class="course-notes">
+          {course.notes.map((n) => {
+            const where = subPath(n, course.folder!);
+            return (
+              <li>
+                <a href={`/certs/${n.slug}`}>
+                  {where && <span class="course-notes__where">{where}</span>}
+                  <span class="course-notes__title">{n.name}</span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <div class="empty">
+          <p class="empty__title">Apuntes en camino</p>
+          <p>Este ramo corresponde al {course.course.semester}° semestre. Las notas aparecerán aquí a medida que lo curse.</p>
+        </div>
+      )}
     </Fragment>
   ) : (
     <Fragment>
@@ -72,21 +128,24 @@ const pageTitle = node ? `${node.name} · ${cert.meta.name}` : cert.meta.name;
       {cert.meta.issuer && <p class="post-meta">{cert.meta.issuer} // {cert.count} notas</p>}
     </header>
     {cert.meta.description && <p class="overview-lead">{cert.meta.description}</p>}
-    <p class="overview-hint">Usa el índice lateral para navegar las notas, o empieza por la primera sección.</p>
-    <ul class="overview-sections">
-      {cert.tree.filter((n) => n.type === 'folder').map((section) => {
-        const first = flattenFiles(section.children ?? [])[0];
-        return (
-          <li>
-            {first ? (
-              <a href={`/certs/${first.slug}`}>{section.name}</a>
-            ) : (
-              <span>{section.name}</span>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+    {!malla && <p class="overview-hint">Usa el índice lateral para navegar las notas, o empieza por la primera sección.</p>}
+    {sections.length > 0 && (
+      <ul class="overview-sections">
+        {sections.map((section) => {
+          const first = flattenFiles(section.children ?? [])[0];
+          return (
+            <li>
+              {first ? (
+                <a href={`/certs/${first.slug}`}>{section.name}</a>
+              ) : (
+                <span>{section.name}</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    )}
+    {malla && <MallaGrid malla={malla} views={views} />}
     </Fragment>
   )}
 </CertLayout>
@@ -98,15 +157,20 @@ const pageTitle = node ? `${node.name} · ${cert.meta.name}` : cert.meta.name;
     padding-bottom: 1rem;
   }
   .note-trail {
+    font-family: var(--font-mono);
     color: var(--text-dim);
     font-size: 0.76rem;
     letter-spacing: 0.03em;
     margin-bottom: 0.5rem;
   }
+  .note-trail a { color: var(--text-dim); text-decoration: none; }
+  .note-trail a:hover { color: var(--accent); }
   .note-header h1 { margin-bottom: 0.6rem; }
+  .note-header .post-meta { margin-bottom: 0.4rem; }
 
   .overview-lead {
     color: var(--text);
+    max-width: 75ch;
     margin-bottom: 1.5rem;
   }
   .overview-hint {
@@ -120,16 +184,56 @@ const pageTitle = node ? `${node.name} · ${cert.meta.name}` : cert.meta.name;
     display: grid;
     gap: 0.5rem;
   }
+  .overview-sections li { margin: 0; }
   .overview-sections li a {
     display: block;
     color: var(--text);
     border: 1px solid var(--border);
+    border-radius: 5px;
     padding: 0.7rem 1rem;
+    text-decoration: none;
     transition: border-color 0.15s ease, color 0.15s ease;
   }
   .overview-sections li a:hover {
     border-color: var(--accent);
     color: var(--text-bold);
+  }
+
+  .course-notes {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .course-notes li { margin: 0; }
+  .course-notes a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 0.7rem 1rem;
+    color: var(--text-bold);
     text-decoration: none;
+    background: var(--bg-panel);
+  }
+  .course-notes a:hover { border-color: var(--accent); color: var(--accent); }
+  .course-notes__where {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+  }
+
+  .empty {
+    border: 1px dashed var(--border-hi);
+    border-radius: 6px;
+    padding: 1.25rem 1.4rem;
+    color: var(--text-dim);
+  }
+  .empty p { margin: 0; }
+  .empty__title {
+    font-family: var(--font-mono);
+    color: var(--text-bold);
+    margin-bottom: 0.3rem !important;
   }
 </style>

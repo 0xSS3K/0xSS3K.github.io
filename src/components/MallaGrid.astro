@@ -1,0 +1,170 @@
+---
+import type { Malla } from '../data/mallas';
+import { bySemester, type CourseView } from '../lib/malla';
+
+interface Props {
+  malla: Malla;
+  views: CourseView[];
+}
+
+const { malla, views } = Astro.props;
+const semesters = bySemester(views);
+---
+
+<section class="malla" aria-labelledby="malla-title">
+  <div class="malla__head">
+    <h2 id="malla-title">{malla.title}</h2>
+    <p>Elige un ramo para ver sus apuntes.</p>
+  </div>
+
+  <div class="malla__grid">
+    {semesters.map(([sem, list]) => (
+      <div class="sem">
+        <h3 class="sem__title">{sem}° semestre</h3>
+        <ul class="sem__list">
+          {list.map((v) => (
+            <li>
+              <a href={`/certs/${v.slug}`} class:list={['course', { 'course--empty': v.notes.length === 0 }]}>
+                <span class="course__top">
+                  <span class="course__name">{v.course.name}</span>
+                  {v.course.cert && (
+                    <svg class="course__cert" viewBox="0 0 24 24" width="13" height="13" role="img" aria-label="Con certificación">
+                      <title>Ramo con certificación asociada</title>
+                      <circle cx="12" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2" />
+                      <path d="M8.5 14 7 22l5-3 5 3-1.5-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                    </svg>
+                  )}
+                </span>
+                <span class="course__count">
+                  {v.notes.length > 0 ? `${v.notes.length} ${v.notes.length === 1 ? 'nota' : 'notas'}` : 'sin notas aún'}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+
+  <p class="malla__source">
+    <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
+      <circle cx="12" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2" />
+      <path d="M8.5 14 7 22l5-3 5 3-1.5-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+    </svg>
+    ramo con certificación asociada · {malla.source}
+  </p>
+</section>
+
+<style>
+  .malla { margin-top: 2rem; container-type: inline-size; }
+
+  .malla__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-bottom: 1rem;
+  }
+  .malla__head h2 { margin: 0; font-size: 1.1rem; }
+  .malla__head p { margin: 0; color: var(--text-dim); font-size: 0.88rem; }
+
+  .malla__grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  .sem__title {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 400;
+    color: var(--text-dim);
+    letter-spacing: 0.03em;
+    margin: 0 0 0.5rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid var(--accent);
+  }
+
+  .sem__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .sem__list li { margin: 0; }
+
+  .course {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    height: 100%;
+    min-height: 6rem;
+    padding: 0.6rem 0.65rem;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 5px;
+    background: var(--bg-panel);
+    color: var(--text-bold);
+    text-decoration: none;
+  }
+  .course:hover {
+    border-color: var(--accent);
+    background: var(--bg-elev);
+    color: var(--text-bold);
+  }
+
+  .course__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.4rem;
+    flex: 1;
+  }
+  .course__cert { color: var(--accent); flex-shrink: 0; margin-top: 0.15rem; }
+
+  .course__name {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.3;
+    flex: 1;
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+  .course__count {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    color: var(--accent);
+  }
+
+  /* No notes yet: still clickable, just quieter. */
+  .course--empty { border-left-color: var(--border-hi); }
+  .course--empty .course__name { color: var(--text); font-weight: 500; }
+  .course--empty .course__count { color: var(--text-dim); }
+
+  .malla__source {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+  }
+  .malla__source svg { color: var(--accent); flex-shrink: 0; }
+
+  /* Driven by the grid's own width (the sidebar eats into the viewport):
+     8 semesters per row, then 4, then 2, then 1. */
+  @container (max-width: 1120px) {
+    .malla__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 1.5rem; }
+  }
+  @container (max-width: 620px) {
+    .malla__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container (max-width: 380px) {
+    .malla__grid { grid-template-columns: 1fr; }
+    .course { min-height: 0; }
+  }
+</style>

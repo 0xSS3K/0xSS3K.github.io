@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { CERTS, type CertMeta } from '../config';
+import { relabelCourseFolders } from './malla';
 import {
   buildCertForest,
   flattenFiles,
@@ -37,6 +38,7 @@ export async function getCerts(): Promise<Cert[]> {
 
   const certs: Cert[] = [];
   for (const [slug, tree] of forest) {
+    relabelCourseFolders(slug, tree);
     certs.push({ slug, meta: metaFor(slug), tree, count: countFiles(tree) });
   }
   certs.sort((a, b) => a.meta.name.localeCompare(b.meta.name, 'es'));
