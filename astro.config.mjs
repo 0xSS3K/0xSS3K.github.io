@@ -9,7 +9,7 @@ import { buildObsidianMaps } from './src/lib/obsidian-links.ts';
 const obsidianMaps = buildObsidianMaps();
 
 export default defineConfig({
-  site: 'https://0xss3k.github.io',
+  site: 'https://ss3k.hskstudy.workers.dev',
   output: 'static',
   integrations: [sitemap()],
   markdown: {

@@ -2,7 +2,7 @@ export const SITE_NAME = 'SS3K';
 export const SITE_TAGLINE = 'Seguridad ofensiva y redes, paso a paso';
 export const SITE_DESCRIPTION =
   'Write-ups de máquinas, metodologías de pentesting y apuntes de redes explicados paso a paso, para aprender seguridad ofensiva e infraestructura entendiendo el porqué de cada técnica.';
-export const SITE_URL = 'https://0xss3k.github.io';
+export const SITE_URL = 'https://ss3k.hskstudy.workers.dev';
 export const SITE_LANG = 'es';
 
 // ─── author ─────────────────────────────────────────────────────────────────
