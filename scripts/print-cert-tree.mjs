@@ -1,5 +1,5 @@
-// Validation helper for SUBFASE 1: walks notas/ exactly like the Astro glob
-// loader (id = path relative to ./notas, POSIX, no extension), feeds those ids
+// Validation helper for SUBFASE 1: walks contenido/Notas/ exactly like the Astro
+// glob loader (id = path relative to it, POSIX, no extension), feeds those ids
 // to the SAME pure tree builder the site uses, and prints the resulting tree.
 //
 // Usage:  node scripts/print-cert-tree.mjs [certSlug]   (default: cpts)
@@ -8,7 +8,7 @@ import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildCertForest, countFiles } from '../src/lib/cert-tree.ts';
 
-const ROOT = fileURLToPath(new URL('../notas', import.meta.url));
+const ROOT = fileURLToPath(new URL('../contenido/Notas', import.meta.url));
 const target = process.argv[2] ?? 'cpts';
 
 async function walk(dir) {

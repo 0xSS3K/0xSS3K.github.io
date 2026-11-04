@@ -119,9 +119,9 @@ export const ETHICS_NOTE =
 export const NAV_ORNAMENT = '❋';
 
 // ─── certs ──────────────────────────────────────────────────────────────────
-// Editable metadata per certification. The KEY must equal the cert's folder
-// slug under notas/ (e.g. notas/cpts/ → key "cpts"). To add a new cert or
-// subject area: drop its notes under notas/<slug>/ and add an entry here. A cert with notes but
+// Editable metadata per notes section. The KEY must equal the section folder's
+// slug under contenido/Notas/ (e.g. contenido/Notas/CPTS/ → key "cpts"). To add
+// a new cert or subject area: create its folder there and add an entry here. A cert with notes but
 // no entry here still renders, falling back to an upper-cased slug as its name.
 export interface CertMeta {
   name: string;          // short display name, e.g. "CPTS"

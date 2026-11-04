@@ -8,6 +8,11 @@ dist/
 # obsidian attachments copied at build time by remark-obsidian
 public/certs-assets/
 
+# obsidian vault (contenido/): its config is per-machine and drafts stay local
+contenido/.obsidian/
+contenido/.trash/
+contenido/00 Borradores/
+
 # environment
 .env
 .env.*

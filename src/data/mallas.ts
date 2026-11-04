@@ -1,10 +1,11 @@
 // ─── mallas ─────────────────────────────────────────────────────────────────
-// Curriculum per notes section (key = folder slug under notas/, e.g. "redes").
+// Curriculum per notes section (key = folder slug under contenido/Notas/, e.g.
+// "redes").
 // When a section has a malla, its overview page shows it as a clickable grid
 // and every course gets its own page at /certs/<section>/<course-name-slug>.
 //
-// To attach notes to a course, put them in a folder whose name STARTS with the
-// course code, e.g.  notas/redes/AAY1103 Conectividad de Redes/Subnetting.md
+// To attach notes to a course, put them in the folder whose name CONTAINS the
+// course code, e.g.  contenido/Notas/Redes/S2 AAY1103 Conectividad de Redes/x.md
 // (sub-folders inside it are fine). The code is only used for matching: on the
 // site the folder shows the course name, and the URL uses it too.
 

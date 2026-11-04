@@ -1,0 +1,53 @@
+# Cómo publicar en el blog
+
+Este vault es la carpeta `contenido/` del repo del blog. Lo que escribas en `Posts/` o `Notas/` se publica solo en https://0xss3k.github.io unos 5 minutos después de que dejes de escribir.
+
+## Dónde va cada cosa
+
+| Quiero escribir | Carpeta | Plantilla | Aparece en |
+| --- | --- | --- | --- |
+| Algo que aún no quiero publicar | `00 Borradores/` | cualquiera | En ningún lado, solo en este PC |
+| Write-up de una máquina | `Posts/Write-ups/` | Write-up | `/posts` |
+| Metodología o guía | `Posts/Metodologías/` | Metodología | `/posts` |
+| Artículo general | `Posts/Artículos/` | Artículo | `/posts` |
+| Apunte de un ramo | `Notas/Redes/S2 AAY1103 …/` | Nota | La página de ese ramo en la malla |
+| Apunte de la CPTS | `Notas/CPTS/…` | Nota | `/certs/cpts` |
+
+Las subcarpetas dentro de un ramo o de CPTS se convierten en secciones del índice.
+
+## Flujo recomendado
+
+1. Crea la nota en `00 Borradores/` e inserta la plantilla (`Alt + T`).
+2. Escríbela con calma: esa carpeta nunca sale de este PC.
+3. Cuando esté lista, arrástrala a su carpeta de destino.
+4. Espera unos 5 minutos sin editar. El plugin Git la sube y el sitio se actualiza 1 o 2 minutos después.
+
+## Reglas por tipo de nota
+
+**Posts:** la propiedad `date` es obligatoria. Sin una fecha válida, el post no aparece (la plantilla ya la trae). `title` es opcional: si falta, se usa el nombre del archivo. Rellena `description`, porque es lo que se ve en los listados y en Google.
+
+El nombre del archivo define la URL: `htb-browsed.md` queda en `/posts/htb-browsed`. Cambiarlo después rompe los enlaces que ya hayas compartido.
+
+La carpeta define la categoría: no hace falta poner la etiqueta `writeup` o `metodologia`.
+
+**Notas:** no necesitan propiedades. El título sale del nombre del archivo.
+
+**Imágenes:** pégalas directamente; se guardan en `Adjuntos/` y se publican solas.
+
+**Enlaces:** `[[Nombre de la nota]]` funciona entre notas y posts. Los callouts `> [!note]` también se ven en el blog.
+
+## Antes de publicar
+
+El repo y el sitio son públicos, y lo que se sube queda en el historial de git aunque lo borres después. Nunca publiques credenciales, IPs o datos de objetivos reales, ni write-ups de máquinas activas.
+
+Para despublicar algo sin borrarlo, agrega `draft: true` a sus propiedades o devuélvelo a `00 Borradores/`.
+
+## Si algo no aparece
+
+- Revisa que el plugin Git no muestre errores (abajo a la derecha).
+- Mira https://github.com/0xSS3K/0xSS3K.github.io/actions. Si la compilación falla, GitHub te avisa por correo y el sitio sigue con la versión anterior.
+- La causa más común es una nota con las propiedades mal escritas, por ejemplo unas comillas sin cerrar. El error nombra el archivo. Mientras no la corrijas, ninguna nota nueva se publica.
+
+## Agregar una sección nueva
+
+Crea la carpeta en `Notas/` (por ejemplo `Notas/BSCP/`) y aparecerá en `/certs`. Para ponerle nombre completo y descripción, agrega una entrada a `CERTS` en `src/config.ts`.

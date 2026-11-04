@@ -28,8 +28,8 @@ function reslug(node: CertTreeNode, slug: string): void {
 }
 
 /**
- * Course folders are named after the course code on disk ("AAY1103 …") so they
- * are easy to match, but the code is noise on the site. Rename each matching
+ * Course folders carry the course code on disk ("S2 AAY1103 …") so they are
+ * easy to match, but the code is noise on the site. Rename each matching
  * top-level folder to the course name, move its URL to the name's slug and
  * order folders by semester. Mutates the tree in place.
  */
@@ -39,7 +39,7 @@ export function relabelCourseFolders(certSlug: string, tree: CertTreeNode[]): vo
 
   for (const node of tree) {
     if (node.type !== 'folder') continue;
-    const course = malla.courses.find((c) => new RegExp(`^${c.code}\\b`, 'i').test(node.name));
+    const course = malla.courses.find((c) => new RegExp(`\\b${c.code}\\b`, 'i').test(node.name));
     if (!course) continue;
     node.name = course.name;
     node.order = course.semester;

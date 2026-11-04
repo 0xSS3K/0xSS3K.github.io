@@ -1,12 +1,47 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { slug as slugify } from 'github-slugger';
 
-export type Post = CollectionEntry<'posts'>;
+type Entry = CollectionEntry<'posts'>;
+export type Post = Omit<Entry, 'data'> & { data: Entry['data'] & { title: string; date: Date } };
+
+// A post's folder under contenido/Posts is its category, exposed as a tag so
+// it needs no frontmatter: writing in Write-ups/ is enough.
+const FOLDER_TAGS: Record<string, string> = {
+  'write-ups': 'writeup',
+  metodologias: 'metodologia',
+  articulos: 'articulo',
+};
+
+function folderTag(filePath = ''): string | undefined {
+  const parts = filePath.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().split(/[\\/]/);
+  return FOLDER_TAGS[parts[parts.indexOf('posts') + 1]];
+}
+
+function fileTitle(filePath = ''): string {
+  return filePath.split(/[\\/]/).pop()!.replace(/\.md$/i, '');
+}
+
+const warned = new Set<string>();
 
 /** Published posts, newest first. Drafts are visible in dev only. */
 export async function getPosts(): Promise<Post[]> {
   const isDev = import.meta.env.DEV;
-  const posts = await getCollection('posts', ({ data }) => (isDev ? true : !data.draft));
+  const entries = await getCollection('posts', ({ data }) => (isDev ? true : !data.draft));
+
+  const posts: Post[] = [];
+  for (const entry of entries) {
+    const { date } = entry.data;
+    if (!date) {
+      if (!warned.has(entry.id)) console.warn(`[posts] sin fecha válida, no se publica: ${entry.filePath}`);
+      warned.add(entry.id);
+      continue;
+    }
+    const tags = [...entry.data.tags];
+    const tag = folderTag(entry.filePath);
+    if (tag && !tags.some((t) => t.toLowerCase() === tag)) tags.push(tag);
+    const title = entry.data.title || fileTitle(entry.filePath);
+    posts.push({ ...entry, data: { ...entry.data, title, date, tags } });
+  }
   return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
