@@ -2,7 +2,7 @@
 
 Esta carpeta (`hacking/Blog/contenido/`) es el contenido del blog. Lo que pongas en `Posts/` o `Notas/` queda **público en el sitio**. El resto del vault no se publica.
 
-Lo que escribas aquí se publica solo en https://ss3k.hskstudy.workers.dev unos 5 minutos después de que dejes de escribir.
+Lo que escribas aquí se publica solo en https://ss3k.ss3k.workers.dev unos 5 minutos después de que dejes de escribir.
 
 ## Dónde va cada cosa
 
