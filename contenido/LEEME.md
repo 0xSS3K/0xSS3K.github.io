@@ -1,6 +1,8 @@
 # Cómo publicar en el blog
 
-Este vault es la carpeta `contenido/` del repo del blog. Lo que escribas en `Posts/` o `Notas/` se publica solo en https://0xss3k.github.io unos 5 minutos después de que dejes de escribir.
+Esta carpeta (`hacking/Blog/contenido/`) es el contenido del blog y es **pública**. El resto del vault sigue siendo privado.
+
+Lo que escribas aquí en `Posts/` o `Notas/` se publica solo en https://0xss3k.github.io unos 5 minutos después de que dejes de escribir.
 
 ## Dónde va cada cosa
 
@@ -32,13 +34,15 @@ La carpeta define la categoría: no hace falta poner la etiqueta `writeup` o `me
 
 **Notas:** no necesitan propiedades. El título sale del nombre del archivo.
 
-**Imágenes:** pégalas directamente; se guardan en `Adjuntos/` y se publican solas.
+**Imágenes:** pégalas directamente; se guardan junto a la nota y se publican solas.
 
 **Enlaces:** `[[Nombre de la nota]]` funciona entre notas y posts. Los callouts `> [!note]` también se ven en el blog.
 
 ## Antes de publicar
 
 El repo y el sitio son públicos, y lo que se sube queda en el historial de git aunque lo borres después. Nunca publiques credenciales, IPs o datos de objetivos reales, ni write-ups de máquinas activas.
+
+Arrastrar una nota privada a `Posts/` o `Notas/` la publica. Si enlazas una nota privada desde una pública, su nombre se ve como texto en el blog.
 
 Para despublicar algo sin borrarlo, agrega `draft: true` a sus propiedades o devuélvelo a `00 Borradores/`.
 

@@ -14,7 +14,6 @@ import { relabelCourseFolders } from './malla';
 const CONTENT_DIR = fileURLToPath(new URL('../../contenido', import.meta.url));
 const NOTES_DIR = join(CONTENT_DIR, 'Notas');
 const POSTS_DIR = join(CONTENT_DIR, 'Posts');
-const ATTACHMENTS_DIR = join(CONTENT_DIR, 'Adjuntos');
 
 const IMAGE_EXT = new Set([
   '.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp', '.avif', '.bmp', '.ico',
@@ -72,9 +71,9 @@ export function buildObsidianMaps(): ObsidianMaps {
     if (!links.has(base.toLowerCase())) links.set(base.toLowerCase(), `/posts/${slugify(base)}`);
   }
 
-  // Images may sit next to a note or in Adjuntos/ (Obsidian's paste target).
+  // Obsidian saves pasted images next to the note.
   const attachments = new Map<string, string>();
-  for (const f of [...walk(ATTACHMENTS_DIR), ...files, ...postFiles]) {
+  for (const f of [...files, ...postFiles]) {
     if (IMAGE_EXT.has(extname(f).toLowerCase())) {
       const key = basename(f).toLowerCase();
       if (!attachments.has(key)) attachments.set(key, f);
