@@ -41,6 +41,11 @@
   --line-height: 1.7;
 }
 
+/* Wider column on large screens: use more of the side space without
+   hurting readability on laptops/phones. */
+@media (min-width: 1280px) { :root { --content-width: 820px; } }
+@media (min-width: 1600px) { :root { --content-width: 900px; } }
+
 /* ── Light theme: warm "paper" palette, same structure ───────────────
    Toggled by the header button; the choice is stored in localStorage and
    applied before first paint by the inline script in BaseHead. */
