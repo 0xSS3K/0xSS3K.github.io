@@ -1,0 +1,198 @@
+---
+// Client side of the PDF embeds produced by remark-obsidian (`![[file.pdf]]`).
+// Each <div class="pdf-viewer" data-src> is replaced by a toolbar and the
+// rendered pages. pdf.js is bundled with the site (no CDN) and only loaded on
+// pages that actually contain a PDF. Without JavaScript the plain link stays.
+---
+
+<script>
+  type PdfJs = typeof import('pdfjs-dist');
+
+  let pdfjsPromise: Promise<PdfJs> | null = null;
+  function loadPdfJs(): Promise<PdfJs> {
+    pdfjsPromise ??= Promise.all([
+      import('pdfjs-dist'),
+      import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+    ]).then(([lib, worker]) => {
+      lib.GlobalWorkerOptions.workerSrc = worker.default;
+      return lib;
+    });
+    return pdfjsPromise;
+  }
+
+  const ICONS: Record<string, string> = {
+    minus: '<path d="M5 12h14"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    fit: '<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>',
+    download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+    full: '<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>',
+  };
+  const icon = (n: string) =>
+    `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+
+  async function mount(root: HTMLElement) {
+    const src = root.dataset.src!;
+    const title = root.dataset.title || 'Documento';
+    const fallback = root.innerHTML;
+
+    root.innerHTML = `
+      <div class="pdf-viewer__bar">
+        <span class="pdf-viewer__title"></span>
+        <span class="pdf-viewer__pages" aria-live="polite">Cargando</span>
+        <span class="pdf-viewer__tools">
+          <button type="button" data-act="out" title="Alejar" aria-label="Alejar">${icon('minus')}</button>
+          <span class="pdf-viewer__zoom">100 %</span>
+          <button type="button" data-act="in" title="Acercar" aria-label="Acercar">${icon('plus')}</button>
+          <button type="button" data-act="fit" title="Ajustar al ancho" aria-label="Ajustar al ancho">${icon('fit')}</button>
+          <a data-act="dl" title="Descargar PDF" aria-label="Descargar PDF">${icon('download')}</a>
+          <button type="button" data-act="full" title="Pantalla completa" aria-label="Pantalla completa">${icon('full')}</button>
+        </span>
+      </div>
+      <div class="pdf-viewer__scroll" tabindex="0"></div>`;
+    root.querySelector('.pdf-viewer__title')!.textContent = title;
+    const dl = root.querySelector<HTMLAnchorElement>('[data-act="dl"]')!;
+    dl.href = src;
+    dl.download = src.split('/').pop() || 'documento.pdf';
+
+    const scroller = root.querySelector<HTMLElement>('.pdf-viewer__scroll')!;
+    const pagesLabel = root.querySelector<HTMLElement>('.pdf-viewer__pages')!;
+    const zoomLabel = root.querySelector<HTMLElement>('.pdf-viewer__zoom')!;
+
+    let pdfjs: PdfJs;
+    let doc: Awaited<ReturnType<PdfJs['getDocument']>['promise']>;
+    try {
+      pdfjs = await loadPdfJs();
+      doc = await pdfjs.getDocument({ url: src }).promise;
+    } catch {
+      root.innerHTML = fallback;
+      return;
+    }
+
+    const first = await doc.getPage(1);
+    const base = first.getViewport({ scale: 1 });
+    const pages: { el: HTMLElement; rendered: number; busy: boolean }[] = [];
+    let zoom = 1; // relative to "fit width"
+    let scale = 1;
+
+    for (let i = 1; i <= doc.numPages; i++) {
+      const el = document.createElement('div');
+      el.className = 'pdf-viewer__page';
+      el.dataset.page = String(i);
+      scroller.appendChild(el);
+      pages.push({ el, rendered: 0, busy: false });
+    }
+
+    function computeScale() {
+      const avail = scroller.clientWidth - 24;
+      scale = Math.max(0.3, (avail / base.width) * zoom);
+      zoomLabel.textContent = `${Math.round(zoom * 100)} %`;
+      for (const p of pages) {
+        p.el.style.width = `${Math.floor(base.width * scale)}px`;
+        p.el.style.height = `${Math.floor(base.height * scale)}px`;
+        p.el.style.setProperty('--total-scale-factor', String(scale));
+      }
+    }
+
+    async function render(idx: number) {
+      const p = pages[idx];
+      if (p.busy || p.rendered === scale) return;
+      p.busy = true;
+      const s = scale;
+      try {
+        const page = await doc.getPage(idx + 1);
+        const viewport = page.getViewport({ scale: s });
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.floor(viewport.width * ratio);
+        canvas.height = Math.floor(viewport.height * ratio);
+        await page.render({
+          canvas,
+          viewport,
+          transform: ratio !== 1 ? [ratio, 0, 0, ratio, 0, 0] : undefined,
+        }).promise;
+
+        const text = document.createElement('div');
+        text.className = 'textLayer';
+        const links = document.createElement('div');
+        links.className = 'pdf-viewer__links';
+        p.el.replaceChildren(canvas, text, links);
+        await new pdfjs.TextLayer({ textContentSource: page.streamTextContent(), container: text, viewport }).render();
+
+        for (const a of await page.getAnnotations()) {
+          if (a.subtype !== 'Link' || (!a.url && !a.dest)) continue;
+          const [x1, y1] = viewport.convertToViewportPoint(a.rect[0], a.rect[1]);
+          const [x2, y2] = viewport.convertToViewportPoint(a.rect[2], a.rect[3]);
+          const link = document.createElement('a');
+          Object.assign(link.style, {
+            left: `${Math.min(x1, x2)}px`, top: `${Math.min(y1, y2)}px`,
+            width: `${Math.abs(x2 - x1)}px`, height: `${Math.abs(y2 - y1)}px`,
+          });
+          if (a.url) {
+            link.href = a.url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+          } else {
+            link.href = '#';
+            link.addEventListener('click', async (e) => {
+              e.preventDefault();
+              const dest = typeof a.dest === 'string' ? await doc.getDestination(a.dest) : a.dest;
+              if (!dest) return;
+              const target = typeof dest[0] === 'number' ? dest[0] : await doc.getPageIndex(dest[0]);
+              scroller.scrollTo({ top: pages[target].el.offsetTop - 12, behavior: 'smooth' });
+            });
+          }
+          links.appendChild(link);
+        }
+        p.rendered = s;
+      } finally {
+        p.busy = false;
+      }
+      if (p.rendered !== scale) render(idx); // zoom changed while rendering
+    }
+
+    const visible = new Set<number>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const i = Number((e.target as HTMLElement).dataset.page) - 1;
+          if (e.isIntersecting) { visible.add(i); render(i); } else visible.delete(i);
+        }
+        updateLabel();
+      },
+      { root: scroller, rootMargin: '600px 0px' },
+    );
+    pages.forEach((p) => io.observe(p.el));
+
+    function updateLabel() {
+      const mid = scroller.scrollTop + scroller.clientHeight / 3;
+      let current = 1;
+      for (const p of pages) if (p.el.offsetTop <= mid) current = Number(p.el.dataset.page);
+      pagesLabel.textContent = `Página ${current} de ${doc.numPages}`;
+    }
+    scroller.addEventListener('scroll', updateLabel, { passive: true });
+
+    function relayout(keepPosition = true) {
+      const before = scroller.scrollTop / Math.max(1, scroller.scrollHeight);
+      computeScale();
+      if (keepPosition) scroller.scrollTop = before * scroller.scrollHeight;
+      visible.forEach((i) => render(i));
+      updateLabel();
+    }
+
+    root.querySelector('[data-act="in"]')!.addEventListener('click', () => { zoom = Math.min(3, zoom + 0.25); relayout(); });
+    root.querySelector('[data-act="out"]')!.addEventListener('click', () => { zoom = Math.max(0.5, zoom - 0.25); relayout(); });
+    root.querySelector('[data-act="fit"]')!.addEventListener('click', () => { zoom = 1; relayout(); });
+    root.querySelector('[data-act="full"]')!.addEventListener('click', () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else root.requestFullscreen?.();
+    });
+
+    let t: number | undefined;
+    new ResizeObserver(() => { clearTimeout(t); t = window.setTimeout(() => relayout(), 150); }).observe(scroller);
+
+    computeScale();
+    updateLabel();
+  }
+
+  document.querySelectorAll<HTMLElement>('.pdf-viewer[data-src]').forEach((el) => { mount(el); });
+</script>

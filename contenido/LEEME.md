@@ -36,6 +36,8 @@ La carpeta define la categoría: no hace falta poner la etiqueta `writeup` o `me
 
 **Imágenes:** pégalas directamente; se guardan junto a la nota y se publican solas.
 
+**PDF:** arrastra el PDF junto a la nota y escribe `![[archivo.pdf]]` en una línea propia. En el blog se muestra con un visor (páginas, zoom, descarga y pantalla completa). Con `![[archivo.pdf|Título]]` cambias el nombre que aparece en la barra del visor.
+
 **Enlaces:** `[[Nombre de la nota]]` funciona entre notas y posts. Los callouts `> [!note]` también se ven en el blog.
 
 ## Antes de publicar

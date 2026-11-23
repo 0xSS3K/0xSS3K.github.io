@@ -499,3 +499,82 @@ footer {
   .prose a.notes-cta,
   .notes-cta__arrow { transition: none; }
 }
+
+/* ── PDF embebido (![[archivo.pdf]], ver components/PdfViewer.astro) ── */
+.pdf-viewer {
+  margin: 1.8rem 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-panel);
+  overflow: hidden;
+}
+.pdf-viewer__fallback { margin: 0; padding: 1rem 1.2rem; font-family: var(--font-mono); font-size: 0.85rem; }
+.pdf-viewer__bar {
+  display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-dim);
+}
+.pdf-viewer__title { color: var(--text-bold); flex: 1 1 12rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pdf-viewer__tools { display: inline-flex; align-items: center; gap: 0.25rem; }
+.pdf-viewer__zoom { min-width: 3.4rem; text-align: center; }
+.prose .pdf-viewer__tools a,
+.pdf-viewer__tools button {
+  display: inline-grid; place-items: center;
+  width: 30px; height: 30px; padding: 0;
+  border: 1px solid var(--border); border-radius: 4px;
+  background: transparent; color: var(--text); cursor: pointer;
+  text-decoration: none;
+}
+.prose .pdf-viewer__tools a:hover,
+.pdf-viewer__tools button:hover { border-color: var(--accent); color: var(--accent); }
+.pdf-viewer__scroll {
+  height: min(82vh, 1100px);
+  overflow: auto;
+  padding: 12px;
+  background: var(--bg);
+  overscroll-behavior: contain;
+}
+.pdf-viewer:fullscreen { display: flex; flex-direction: column; border-radius: 0; }
+.pdf-viewer:fullscreen .pdf-viewer__scroll { height: auto; flex: 1; }
+.pdf-viewer__page {
+  position: relative;
+  margin: 0 auto 12px;
+  background: #fff;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.35);
+  --scale-round-x: 1px;
+  --scale-round-y: 1px;
+}
+.pdf-viewer__page canvas { display: block; width: 100%; height: 100%; }
+.prose .pdf-viewer__page img { border: 0; }
+.pdf-viewer__links { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.pdf-viewer__links a { position: absolute; pointer-events: auto; }
+.pdf-viewer__links a:hover { background: rgb(217 164 65 / 0.18); }
+@media (max-width: 560px) { .pdf-viewer__scroll { height: 75vh; padding: 6px; } }
+
+/* Capa de texto de pdf.js (selección y búsqueda con Ctrl+F) */
+.textLayer {
+  position: absolute; inset: 0; overflow: clip; opacity: 1;
+  line-height: 1; text-align: initial; transform-origin: 0 0; z-index: 1;
+  -webkit-text-size-adjust: none; text-size-adjust: none; forced-color-adjust: none;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+.textLayer :is(span, br) {
+  color: transparent; position: absolute; white-space: pre; cursor: text;
+  transform-origin: 0% 0%; user-select: text;
+}
+.textLayer > :not(.markedContent),
+.textLayer .markedContent span:not(.markedContent) {
+  z-index: 1;
+  --font-height: 0;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  --scale-x: 1;
+  --rotate: 0deg;
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+.textLayer .markedContent { display: contents; }
+.textLayer ::selection { background: rgb(0 90 255 / 0.25); color: transparent; }
+.textLayer br::selection { background: transparent; }
+.textLayer .endOfContent { display: block; position: absolute; inset: 100% 0 0; z-index: 0; cursor: default; user-select: none; }

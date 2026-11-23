@@ -3,6 +3,7 @@ import BaseHead    from '../components/BaseHead.astro';
 import Header       from '../components/Header.astro';
 import Footer       from '../components/Footer.astro';
 import CertSidebar  from '../components/CertSidebar.astro';
+import PdfViewer from '../components/PdfViewer.astro';
 import { NAV_ORNAMENT, SITE_LANG } from '../config';
 import type { Cert } from '../lib/certs';
 
@@ -48,6 +49,7 @@ const { cert, activeSlug, title, description, wide = false } = Astro.props;
       <main class="cert-main">
         <article class:list={['prose', { wide }]}>
           <slot />
+<PdfViewer />
         </article>
       </main>
     </div>

@@ -7,6 +7,7 @@ import { slug as ghSlug } from 'github-slugger';
  *
  *   [[Note]] · [[Note|alias]] · [[Note#heading]]   → internal <a> links
  *   ![[image.png]]                                  → <img> (asset copied to public/)
+ *   ![[informe.pdf]]                                → embedded PDF viewer (see PdfViewer.astro)
  *   > [!type] Title …                               → styled callout <div>
  *
  * Design guarantees:
@@ -85,6 +86,10 @@ export default function remarkObsidian(maps = {}) {
       if (bang === '!') {
         // Embed: image attachment → <img>; otherwise fall back to a link/text.
         const asset = resolveAttachment(target);
+        if (asset && /\.pdf$/i.test(target)) {
+          nodes.push(pdfNode(asset, alias || target.split('/').pop().replace(/\.pdf$/i, '')));
+          continue;
+        }
         if (asset) {
           nodes.push({ type: 'image', url: asset, alt: alias || target, title: null });
           continue;
@@ -109,6 +114,24 @@ export default function remarkObsidian(maps = {}) {
     }
     if (last < value.length) nodes.push({ type: 'text', value: value.slice(last) });
     return nodes;
+  }
+
+  function escapeHtml(v) {
+    return String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  }
+
+  // Block-level viewer. The link inside works without JavaScript; the client
+  // script in PdfViewer.astro replaces it with the rendered pages.
+  function pdfNode(url, title) {
+    const u = escapeHtml(url);
+    const t = escapeHtml(title);
+    return {
+      type: 'html',
+      data: { pdf: true },
+      value:
+        `<div class="pdf-viewer" data-src="${u}" data-title="${t}">` +
+        `<p class="pdf-viewer__fallback"><a href="${u}">${t} (PDF)</a></p></div>`,
+    };
   }
 
   function linkNode(url, heading, text) {
@@ -169,8 +192,21 @@ export default function remarkObsidian(maps = {}) {
       } else if (child.type === 'text' && child.value.includes('[[')) {
         out.push(...expandText(child.value));
       } else {
-        out.push(child);
         walk(child); // code / inlineCode have no children → naturally skipped
+        // A PDF viewer is a <div>; it can't live inside a <p>, so lift it out.
+        if (child.type === 'paragraph' && child.children?.some((c) => c.data?.pdf)) {
+          let rest = [];
+          const flush = () => {
+            if (rest.some((c) => c.type !== 'text' || c.value.trim())) out.push({ ...child, children: rest });
+            rest = [];
+          };
+          for (const c of child.children) {
+            if (c.data?.pdf) { flush(); out.push(c); } else rest.push(c);
+          }
+          flush();
+        } else {
+          out.push(child);
+        }
       }
     }
     node.children = out;
