@@ -136,6 +136,12 @@ export const CERTS: Record<string, CertMeta> = {
     issuer: 'Hack The Box',
     description: 'Notas, metodología y write-ups del recorrido CPTS: recon, web, AD, post-explotación y reporte.',
   },
+  cdsa: {
+    name: 'CDSA',
+    full: 'Certified Defensive Security Analyst',
+    issuer: 'Hack The Box',
+    description: 'Notas del recorrido CDSA: incident handling, SIEM, threat hunting, análisis de tráfico, malware y forense digital.',
+  },
   redes: {
     name: 'Redes y Telecom',
     full: 'Ingeniería en Redes y Telecomunicaciones',
