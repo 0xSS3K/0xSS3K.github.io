@@ -4,7 +4,7 @@ import Header       from '../components/Header.astro';
 import Footer       from '../components/Footer.astro';
 import CertSidebar  from '../components/CertSidebar.astro';
 import PdfViewer from '../components/PdfViewer.astro';
-import { NAV_ORNAMENT, SITE_LANG } from '../config';
+import { SITE_LANG } from '../config';
 import type { Cert } from '../lib/certs';
 
 interface Props {
@@ -38,7 +38,7 @@ const { cert, activeSlug, title, description, wide = false } = Astro.props;
 
       <aside class="cert-sidebar" aria-label={`Índice de ${cert.meta.name}`}>
         <a href={`/certs/${cert.slug}`} class="cert-sidebar__head">
-          {NAV_ORNAMENT} {cert.meta.name}
+          {cert.meta.name}
         </a>
         <p class="cert-sidebar__count">{cert.count} notas</p>
         <nav class="cert-sidebar__nav">

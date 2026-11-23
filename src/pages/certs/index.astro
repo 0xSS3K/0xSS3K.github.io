@@ -1,75 +1,40 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCerts } from '../../lib/certs';
-import { flattenFiles } from '../../lib/cert-tree';
 
 const certs = await getCerts();
 ---
 
 <BaseLayout title="Notas de estudio" description="Notas y metodología de pentesting organizadas por certificación.">
   <header class="page-head">
-    <h1>Notas de estudio</h1>
-    <p>Apuntes organizados por área para repasar o consultar: metodología de pentesting (ruta CPTS) y asignaturas de Ingeniería en Redes y Telecomunicaciones.</p>
+    <h1>Notas</h1>
+    <p>Apuntes organizados por área: metodología de pentesting (ruta CPTS) y asignaturas de Ingeniería en Redes y Telecomunicaciones.</p>
   </header>
 
-  {certs.length === 0 && (
-    <p class="none">Aún no hay notas publicadas.</p>
-  )}
+  {certs.length === 0 && <p class="none">Aún no hay notas publicadas.</p>}
 
-  {certs.map((cert) => {
-    const first = flattenFiles(cert.tree)[0];
-    const href = first ? `/certs/${first.slug}` : `/certs/${cert.slug}`;
-    const sections = cert.tree.filter((n) => n.type === 'folder');
-    return (
-      <article class="cert-card panel">
-        <p class="cert-card__meta">
-          {[cert.meta.issuer, `${cert.count} notas`].filter(Boolean).join(' · ')}
-        </p>
-        <a href={`/certs/${cert.slug}`} class="cert-card__title">
-          {cert.meta.name}
+  <ul class="certs">
+    {certs.map((cert) => (
+      <li>
+        <a href={`/certs/${cert.slug}`}>
+          <span class="certs__head">
+            <span class="certs__name">{cert.meta.name}</span>
+            <span class="certs__count">{cert.count} {cert.count === 1 ? 'nota' : 'notas'}</span>
+          </span>
+          {cert.meta.description && <span class="certs__desc">{cert.meta.description}</span>}
         </a>
-        {cert.meta.full && <p class="cert-card__full">{cert.meta.full}</p>}
-        {cert.meta.description && (
-          <p class="cert-card__desc">{cert.meta.description}</p>
-        )}
-        {sections.length > 0 && (
-          <ul class="tags cert-card__sections">
-            {sections.map((s) => <li><span class="tag">{s.name}</span></li>)}
-          </ul>
-        )}
-        <p class="cert-card__foot">
-          <a href={href} class="btn">Empezar a leer →</a>
-        </p>
-      </article>
-    );
-  })}
+      </li>
+    ))}
+  </ul>
 </BaseLayout>
 
 <style>
   .none { color: var(--text-dim); }
-
-  .cert-card { transition: border-color 0.15s ease; }
-  .cert-card:hover { border-color: var(--border-hi); }
-
-  .cert-card__meta {
-    font-family: var(--font-mono);
-    color: var(--text-dim);
-    font-size: 0.75rem;
-    margin-bottom: 0.4rem;
-  }
-  .cert-card__title {
-    display: inline-block;
-    font-family: var(--font-mono);
-    color: var(--text-bold);
-    font-weight: 700;
-    font-size: 1.5rem;
-  }
-  .cert-card__full { color: var(--text); margin: 0 0 0.8rem; }
-  .cert-card__desc {
-    color: var(--text-dim);
-    font-size: 0.95rem;
-    margin-bottom: 1.1rem;
-  }
-  .cert-card__sections { margin-bottom: 1.4rem; }
-  .cert-card__foot { margin: 0; }
+  .certs { list-style: none; }
+  .certs a { display: block; padding: 0.85rem 0; }
+  .certs__head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .certs__name { color: var(--text-bold); font-weight: 500; font-size: 1.02rem; transition: color 0.15s ease; }
+  .certs a:hover .certs__name { color: var(--accent); }
+  .certs__count { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-dim); }
+  .certs__desc { display: block; margin-top: 0.25rem; color: var(--text-dim); font-size: 0.92rem; line-height: 1.6; }
 </style>

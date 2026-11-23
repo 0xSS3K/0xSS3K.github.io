@@ -1,10 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostCard   from '../../components/PostCard.astro';
-import { getPosts, readingTime, tagCounts } from '../../lib/posts';
+import { getPosts, tagSlug } from '../../lib/posts';
+import { CATEGORIES } from '../../config';
 
 const posts = await getPosts();
-const tags  = tagCounts(posts);
+
+// Category links (only the ones that have posts).
+const categories = CATEGORIES.filter(c => posts.some(p => p.data.tags.some(t => tagSlug(t) === c.tag)));
 
 // Group by year, newest first.
 const byYear = new Map<number, typeof posts>();
@@ -17,17 +20,12 @@ for (const post of posts) {
 <BaseLayout title="Posts" description="Publicaciones de seguridad ofensiva y defensiva: write-ups, metodologías, informes técnicos y artículos.">
   <header class="page-head">
     <h1>Posts</h1>
+    {categories.length > 0 && (
+      <nav class="cats" aria-label="Categorías">
+        {categories.map(c => <a href={`/tags/${c.tag}`}>{c.label}</a>)}
+      </nav>
+    )}
   </header>
-
-  {tags.length > 0 && (
-    <nav class="tag-filter" aria-label="Filtrar por etiqueta">
-      <ul class="tags">
-        {tags.map(t => (
-          <li><a class="tag" href={`/tags/${t.slug}`}>#{t.tag} <span>{t.count}</span></a></li>
-        ))}
-      </ul>
-    </nav>
-  )}
 
   {posts.length === 0 && <p class="none">Aún no hay posts publicados.</p>}
 
@@ -35,23 +33,16 @@ for (const post of posts) {
     <section class="year">
       <h2 class="section-label">{year}</h2>
       {list.map(post => (
-        <PostCard
-          title={post.data.title}
-          date={post.data.date}
-          slug={post.id}
-          description={post.data.description}
-          tags={post.data.tags}
-          minutes={readingTime(post.body)}
-        />
+        <PostCard title={post.data.title} date={post.data.date} slug={post.id} />
       ))}
     </section>
   ))}
 </BaseLayout>
 
 <style>
-  .tag-filter { margin-bottom: 2.5rem; }
-  .tag-filter .tag span { opacity: 0.6; margin-left: 0.15rem; }
-  .year { margin-bottom: 2.5rem; }
-  .year > :global(.post-card:last-child) { border-bottom: 1px solid var(--border); }
+  .cats { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; font-size: 0.9rem; }
+  .cats a { color: var(--text-dim); }
+  .cats a:hover { color: var(--accent); }
+  .year { margin-bottom: 2.75rem; }
   .none { color: var(--text-dim); }
 </style>

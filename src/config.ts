@@ -26,11 +26,11 @@ export const AUTHOR = {
 export const HERO_LEAD =
   'Write-ups de máquinas, metodologías de pentesting y apuntes de redes explicados paso a paso. Para quien está aprendiendo seguridad ofensiva e infraestructura y quiere entender el porqué detrás de cada técnica.';
 
-// What the reader gets here. Shown in the home terminal as a README.
-export const VALUE = [
-  'write-ups paso a paso de máquinas retiradas',
-  'metodologías que puedes llevar a tus labs',
-  'apuntes y cheatsheets para repasar',
+// Post categories (folder tags, see src/lib/posts.ts). Shown as filters on /posts.
+export const CATEGORIES = [
+  { label: 'Write-ups',    tag: 'writeup' },
+  { label: 'Metodologías', tag: 'metodologia' },
+  { label: 'Artículos',    tag: 'articulo' },
 ];
 
 // "Ahora mismo": short, current status lines. Shown on /about.
@@ -113,10 +113,8 @@ export const ABOUT = {
   ],
 };
 
-export const FOOTER_SIGN_OFF = '❋ Hombre soy, nada de lo humano me es ajeno. ❋';
 export const ETHICS_NOTE =
   'Contenido con fines educativos. Todas las pruebas se realizan en laboratorios, máquinas retiradas o con autorización explícita.';
-export const NAV_ORNAMENT = '❋';
 
 // ─── certs ──────────────────────────────────────────────────────────────────
 // Editable metadata per notes section. The KEY must equal the section folder's

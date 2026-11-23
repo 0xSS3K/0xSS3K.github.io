@@ -2,23 +2,17 @@
 const pathname = Astro.url.pathname;
 
 const navLinks = [
-  { label: 'inicio',   href: '/'       },
-  { label: 'posts',    href: '/posts'  },
-  { label: 'notas',    href: '/certs'  },
-  { label: 'sobre mí', href: '/about'  },
+  { label: 'Posts',    href: '/posts' },
+  { label: 'Notas',    href: '/certs' },
+  { label: 'Sobre mí', href: '/about' },
 ];
 
-function isActive(href: string) {
-  if (href === '/') return pathname === '/';
-  return pathname.startsWith(href);
-}
+const isActive = (href: string) => pathname.startsWith(href);
 ---
 
 <header class="site-header">
   <div class="site-header__inner">
-    <a href="/" class="brand" aria-label="SS3K — inicio">
-      <span class="brand__prompt">~/</span>ss3k<span class="brand__cursor" aria-hidden="true">_</span>
-    </a>
+    <a href="/" class="brand" aria-label="SS3K — inicio">ss3k</a>
     <div class="site-header__right">
       <nav aria-label="Navegación principal">
         <ul>
@@ -33,11 +27,11 @@ function isActive(href: string) {
       </nav>
       <button type="button" class="theme-toggle" data-theme-toggle aria-label="Cambiar a modo claro" title="Cambiar tema">
         <!-- Sun shows in dark mode (switch to light), moon in light mode. -->
-        <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
           <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2" />
           <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
         </svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
           <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
         </svg>
       </button>
@@ -70,7 +64,6 @@ function isActive(href: string) {
 
 <style>
   .site-header {
-    border-bottom: 1px solid var(--border);
     background: var(--header-bg);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
@@ -80,82 +73,60 @@ function isActive(href: string) {
   }
 
   .site-header__inner {
-    max-width: var(--wide-width);
+    max-width: var(--shell-width);
     margin: 0 auto;
-    padding: 0.9rem 1.25rem;
+    padding: 1.4rem 1.25rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    flex-wrap: wrap;
-    font-family: var(--font-mono);
   }
 
   .brand {
     color: var(--text-bold);
+    font-family: var(--font-mono);
     font-weight: 700;
     font-size: 0.95rem;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
   }
-  .brand:hover { color: var(--text-bold); }
-  .brand__prompt { color: var(--text-dim); font-weight: 400; }
-  .brand__cursor {
-    color: var(--accent);
-    animation: blink 1.1s steps(1) infinite;
-  }
-  @keyframes blink { 50% { opacity: 0; } }
+  .brand:hover { color: var(--accent); }
 
   .site-header__right {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
+    gap: 1.25rem;
   }
+
+  nav ul {
+    list-style: none;
+    display: flex;
+    gap: 1.25rem;
+  }
+
+  nav a {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+  }
+  nav a:hover,
+  nav a[aria-current='page'] { color: var(--text-bold); }
 
   .theme-toggle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2rem;
-    height: 2rem;
+    padding: 0.25rem;
     color: var(--text-dim);
     background: transparent;
-    border: 1px solid var(--border);
-    border-radius: 4px;
+    border: 0;
     cursor: pointer;
   }
-  .theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
+  .theme-toggle:hover { color: var(--text-bold); }
   .icon-moon { display: none; }
   :global([data-theme='light']) .icon-sun  { display: none; }
   :global([data-theme='light']) .icon-moon { display: block; }
 
-  nav ul {
-    list-style: none;
-    display: flex;
-    gap: 0.25rem;
-    flex-wrap: wrap;
-  }
-
-  nav a {
-    display: block;
-    color: var(--text-dim);
-    font-size: 0.82rem;
-    padding: 0.3rem 0.6rem;
-    border-radius: 4px;
-  }
-  nav a:hover { color: var(--text-bold); background: var(--bg-elev); }
-
-  /* Active item keeps the old bracket ornament, now in amber. */
-  nav a[aria-current='page'] { color: var(--text-bold); }
-  nav a[aria-current='page']::before { content: '['; color: var(--accent); margin-right: 0.15em; }
-  nav a[aria-current='page']::after  { content: ']'; color: var(--accent); margin-left: 0.15em; }
-
   @media (max-width: 520px) {
     .site-header { position: static; }
-    nav a { padding: 0.3rem 0.45rem; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .brand__cursor { animation: none; }
+    .site-header__right, nav ul { gap: 0.9rem; }
   }
 </style>

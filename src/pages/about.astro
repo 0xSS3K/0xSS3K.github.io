@@ -1,24 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { ABOUT, AUTHOR, NOW, FOCUS, CERTS, EDUCATION } from '../config';
-
-const certs = Object.entries(CERTS).filter(([, c]) => c.kind !== 'carrera');
+import { ABOUT, AUTHOR, NOW, FOCUS, EDUCATION } from '../config';
 ---
 
 <BaseLayout title="Sobre mí" description={`${AUTHOR.name} (${AUTHOR.handle}) — ${AUTHOR.role}, ${AUTHOR.location}.`}>
-  <header class="about-head">
-    <p class="kicker">{AUTHOR.handle} · {AUTHOR.location}</p>
+  <header class="page-head">
     <h1>{AUTHOR.name}</h1>
-    <p class="role">{AUTHOR.role}</p>
-    {AUTHOR.availability && (
-      <p class="status"><span class="status__dot" aria-hidden="true"></span>{AUTHOR.availability}</p>
-    )}
-    <div class="cta">
-      <a href={AUTHOR.linkedin} class="btn btn--primary" target="_blank" rel="noopener noreferrer">Contactar por LinkedIn</a>
-      {AUTHOR.email && <a href={`mailto:${AUTHOR.email}`} class="btn">{AUTHOR.email}</a>}
-      {AUTHOR.cv && <a href={AUTHOR.cv} class="btn">Descargar CV</a>}
-      <a href={AUTHOR.github} class="btn" target="_blank" rel="noopener noreferrer">GitHub</a>
-    </div>
+    <p>{AUTHOR.role} · {AUTHOR.location}</p>
   </header>
 
   <!-- Edit ABOUT in src/config.ts -->
@@ -27,210 +15,71 @@ const certs = Object.entries(CERTS).filter(([, c]) => c.kind !== 'carrera');
   </section>
 
   <section class="block">
-    <h2 class="section-label">ahora mismo</h2>
-    <ul class="now">
+    <h2 class="section-label">Ahora</h2>
+    <ul class="list">
       {NOW.map(line => <li>{line}</li>)}
     </ul>
   </section>
 
   <section class="block">
-    <h2 class="section-label">formación</h2>
-    <ul class="edu">
+    <h2 class="section-label">Formación</h2>
+    <ul class="list">
       {EDUCATION.map(e => (
         <li>
-          <div class="edu__head">
-            <h3>{e.title}</h3>
-            {e.period && <span>{e.period}</span>}
-          </div>
-          {e.institution && <p class="edu__inst">{e.institution}</p>}
-          <p>{e.detail}</p>
-          {e.notes && <a href={`/certs/${e.notes}`} class="edu__link">Ver mis apuntes →</a>}
+          <span class="row">
+            <span class="row__title">{e.notes ? <a href={`/certs/${e.notes}`}>{e.title}</a> : e.title}</span>
+            {e.period && <span class="row__meta">{e.period}</span>}
+          </span>
+          {e.institution && <span class="row__sub">{e.institution}</span>}
         </li>
       ))}
     </ul>
   </section>
 
   <section class="block">
-    <h2 class="section-label">experiencia</h2>
-    <ul class="timeline">
-      {ABOUT.highlights.map(h => (
-        <li>
-          <h3>{h.title}</h3>
-          <p>{h.detail}</p>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <section class="block">
-    <h2 class="section-label">habilidades</h2>
+    <h2 class="section-label">Habilidades</h2>
     <dl class="skills">
       {FOCUS.map(f => (
-        <div class="skills__row">
-          <dt>{f.area}{f.note && <span class="badge">{f.note}</span>}</dt>
-          <dd>
-            <ul class="tags">{f.items.map(i => <li><span class="tag">{i}</span></li>)}</ul>
-          </dd>
+        <div>
+          <dt>{f.area}</dt>
+          <dd>{f.items.join(', ')}</dd>
         </div>
       ))}
     </dl>
   </section>
 
   <section class="block">
-    <h2 class="section-label">certificaciones</h2>
-    <ul class="certs">
-      {certs.map(([slug, c]) => (
-        <li>
-          <a href={`/certs/${slug}`}><strong>{c.name}</strong> — {c.full}</a>
-          <span>{c.issuer} · en preparación</span>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <section class="block">
-    <h2 class="section-label">contacto</h2>
-    <dl class="contact-list">
+    <h2 class="section-label">Contacto</h2>
+    <p class="contact">
       {ABOUT.links.map(link => (
-        <div class="contact-row">
-          <dt>{link.label}</dt>
-          <dd><a href={link.href} target="_blank" rel="noopener noreferrer">{link.href.replace(/^https?:\/\/(www\.)?/, '')}</a></dd>
-        </div>
+        <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>
       ))}
-    </dl>
+      {AUTHOR.email && <a href={`mailto:${AUTHOR.email}`}>{AUTHOR.email}</a>}
+      {AUTHOR.cv && <a href={AUTHOR.cv}>CV</a>}
+    </p>
   </section>
 </BaseLayout>
 
 <style>
-  .about-head {
-    padding-bottom: 2rem;
-    margin-bottom: 2.5rem;
-    border-bottom: 1px solid var(--border);
-  }
-  .kicker {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--text-dim);
-    margin-bottom: 0.4rem;
-  }
-  .about-head h1 { font-size: clamp(2rem, 6vw, 2.6rem); margin-bottom: 0.2rem; }
-  .role { color: var(--text); font-size: 1.1rem; margin-bottom: 1.1rem; }
-
-  .status {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--text);
-    border: 1px solid var(--border);
-    background: var(--bg-panel);
-    border-radius: 999px;
-    padding: 0.35rem 0.85rem;
-    margin-bottom: 1.4rem;
-  }
-  .status__dot {
-    flex-shrink: 0;
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: var(--ok);
-    box-shadow: 0 0 0 3px var(--ok-ring);
-  }
-  .cta { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-
   .block { margin-bottom: 3rem; }
 
-  .now { list-style: none; display: grid; gap: 0.4rem; }
-  .now li::before { content: '→ '; color: var(--accent); font-family: var(--font-mono); }
+  .list { list-style: none; display: grid; gap: 0.75rem; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+  .row__title { color: var(--text-bold); font-weight: 500; }
+  .row__title a:hover { color: var(--accent); }
+  .row__meta { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-dim); }
+  .row__sub { display: block; font-size: 0.9rem; color: var(--text-dim); }
 
-  .timeline {
-    list-style: none;
-    border-left: 1px solid var(--border-hi);
-    margin-left: 0.3rem;
-    display: grid;
-    gap: 1.2rem;
-  }
-  .timeline li { position: relative; padding-left: 1.4rem; }
-  .timeline li::before {
-    content: '';
-    position: absolute;
-    left: -0.3rem;
-    top: 0.5rem;
-    width: 0.55rem;
-    height: 0.55rem;
-    border-radius: 50%;
-    background: var(--bg);
-    border: 1px solid var(--accent);
-  }
-  .timeline h3 { font-size: 0.95rem; margin: 0 0 0.15rem; }
-  .timeline p { color: var(--text-dim); margin: 0; font-size: 0.95rem; }
+  .skills { display: grid; gap: 0.75rem; }
+  .skills div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 1rem; }
+  .skills dt { color: var(--text-bold); font-weight: 500; }
+  .skills dd { color: var(--text-dim); }
 
-  .skills { display: grid; gap: 1rem; }
-  .skills__row {
-    display: grid;
-    grid-template-columns: 11rem minmax(0, 1fr);
-    gap: 1rem;
-    align-items: baseline;
-  }
-  .skills dt {
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    color: var(--text-bold);
-  }
-  .skills .tag { color: var(--text); }
-  .badge {
-    display: inline-block;
-    margin-left: 0.5rem;
-    font-size: 0.66rem;
-    font-weight: 400;
-    color: var(--accent);
-    border: 1px solid var(--accent);
-    border-radius: 999px;
-    padding: 0 0.45rem;
-    vertical-align: 0.1rem;
-  }
-
-  .edu { list-style: none; display: grid; gap: 0.8rem; }
-  .edu li {
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--bg-panel);
-    padding: 1rem 1.1rem;
-  }
-  .edu__head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.5rem 1rem;
-    flex-wrap: wrap;
-  }
-  .edu h3 { font-size: 0.98rem; margin: 0; }
-  .edu__head span { font-family: var(--font-mono); font-size: 0.74rem; color: var(--accent); }
-  .edu__inst { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-dim); margin: 0.15rem 0 0; }
-  .edu li > p:not(.edu__inst) { font-size: 0.95rem; color: var(--text); margin: 0.6rem 0 0; }
-  .edu__link { display: inline-block; margin-top: 0.6rem; font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent); }
-
-  .certs { list-style: none; display: grid; gap: 0.6rem; }
-  .certs li {
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--bg-panel);
-    padding: 0.9rem 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-  }
-  .certs strong { font-family: var(--font-mono); }
-  .certs span { font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-dim); }
-
-  .contact-list { display: grid; gap: 0.5rem; font-family: var(--font-mono); font-size: 0.88rem; }
-  .contact-row { display: flex; gap: 1.5rem; flex-wrap: wrap; }
-  .contact-list dt { color: var(--text-dim); min-width: 6rem; }
-  .contact-list a { color: var(--text); }
-  .contact-list a:hover { color: var(--accent); }
+  .contact { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+  .contact a { color: var(--text); text-decoration: underline; text-decoration-color: var(--border-hi); text-underline-offset: 3px; }
+  .contact a:hover { color: var(--accent); text-decoration-color: var(--accent); }
 
   @media (max-width: 560px) {
-    .skills__row { grid-template-columns: 1fr; gap: 0.4rem; }
+    .skills div { grid-template-columns: 1fr; gap: 0.1rem; }
   }
 </style>

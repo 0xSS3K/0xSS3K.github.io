@@ -1,12 +1,12 @@
 ---
-import { FOOTER_SIGN_OFF, ETHICS_NOTE, AUTHOR, ABOUT } from '../config';
+import { ETHICS_NOTE, AUTHOR, ABOUT } from '../config';
 const year = new Date().getFullYear();
 ---
 
 <footer>
   <div class="footer__inner">
     <div class="footer__row">
-      <p class="footer__id">© {year} {AUTHOR.name} · {AUTHOR.handle}</p>
+      <p>© {year} {AUTHOR.name}</p>
       <ul class="footer__links">
         {ABOUT.links.map(link => (
           <li><a href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a></li>
@@ -15,17 +15,19 @@ const year = new Date().getFullYear();
       </ul>
     </div>
     <p class="footer__ethics">{ETHICS_NOTE}</p>
-    <!-- Edit FOOTER_SIGN_OFF in src/config.ts to change this text -->
-    <p class="footer__sign">{FOOTER_SIGN_OFF}</p>
   </div>
 </footer>
 
 <style>
+  footer {
+    padding: 2.5rem 0 3rem;
+    color: var(--text-dim);
+    font-size: 0.82rem;
+  }
   .footer__inner {
-    max-width: var(--wide-width);
+    max-width: var(--shell-width);
     margin: 0 auto;
     padding: 0 1.25rem;
-    font-family: var(--font-mono);
   }
   .footer__row {
     display: flex;
@@ -33,9 +35,10 @@ const year = new Date().getFullYear();
     align-items: center;
     flex-wrap: wrap;
     gap: 0.75rem;
-    margin-bottom: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
   }
-  .footer__id { margin: 0; color: var(--text); }
+  .footer__row p { margin: 0; }
   .footer__links {
     list-style: none;
     display: flex;
@@ -43,18 +46,11 @@ const year = new Date().getFullYear();
     flex-wrap: wrap;
   }
   .footer__links a { color: var(--text-dim); }
-  .footer__links a:hover { color: var(--accent); }
+  .footer__links a:hover { color: var(--text-bold); }
   .footer__ethics {
-    font-family: var(--font-sans);
-    font-size: 0.82rem;
+    margin: 0.9rem 0 0;
+    font-size: 0.78rem;
+    opacity: 0.75;
     max-width: 70ch;
-    margin-bottom: 1rem;
-  }
-  .footer__sign {
-    margin: 0;
-    text-align: center;
-    font-size: 0.72rem;
-    letter-spacing: 0.06em;
-    opacity: 0.7;
   }
 </style>
