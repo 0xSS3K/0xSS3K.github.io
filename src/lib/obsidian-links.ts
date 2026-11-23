@@ -1,4 +1,4 @@
-import { readdirSync, statSync } from 'node:fs';
+import { readdirSync, statSync, rmSync, mkdirSync, copyFileSync } from 'node:fs';
 import { join, relative, sep, extname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { slug as slugify } from 'github-slugger';
@@ -86,4 +86,25 @@ export function buildObsidianMaps(): ObsidianMaps {
   );
 
   return { links, attachments, assetUrlBase: '/certs-assets', assetOutDir };
+}
+
+/**
+ * Copy every attachment into public/certs-assets so Astro publishes it.
+ *
+ * Runs once when astro.config loads, BEFORE the build copies public/. It must
+ * not depend on rendering: Astro caches rendered markdown between builds
+ * (node_modules/.astro, which Cloudflare keeps across deploys), so a plugin
+ * that copied files while rendering skipped every unchanged post and the
+ * deploy shipped without its PDFs and images.
+ */
+export function copyAttachments({ attachments, assetOutDir }: ObsidianMaps): void {
+  rmSync(assetOutDir, { recursive: true, force: true });
+  mkdirSync(assetOutDir, { recursive: true });
+  for (const src of attachments.values()) {
+    try {
+      copyFileSync(src, join(assetOutDir, basename(src)));
+    } catch {
+      /* best-effort: a missing asset must not break the build */
+    }
+  }
 }

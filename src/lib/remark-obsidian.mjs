@@ -1,12 +1,10 @@
-import { copyFileSync, mkdirSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
 import { slug as ghSlug } from 'github-slugger';
 
 /**
  * remarkObsidian — translate the bits of Obsidian-flavoured markdown we use:
  *
  *   [[Note]] · [[Note|alias]] · [[Note#heading]]   → internal <a> links
- *   ![[image.png]]                                  → <img> (asset copied to public/)
+ *   ![[image.png]]                                  → <img> (assets are copied by copyAttachments)
  *   ![[informe.pdf]]                                → embedded PDF viewer (see PdfViewer.astro)
  *   > [!type] Title …                               → styled callout <div>
  *
@@ -20,8 +18,7 @@ import { slug as ghSlug } from 'github-slugger';
  * Receives the prebuilt maps (see src/lib/obsidian-links.ts) as its options.
  */
 export default function remarkObsidian(maps = {}) {
-  const { links, attachments, assetUrlBase = '/certs-assets', assetOutDir } = maps;
-  const copied = new Set();
+  const { links, attachments, assetUrlBase = '/certs-assets' } = maps;
 
   // [[...]] or ![[...]] — non-greedy, single line.
   const WIKILINK_RE = /(!?)\[\[([^\]\n]+?)\]\]/g;
@@ -33,20 +30,11 @@ export default function remarkObsidian(maps = {}) {
   }
 
   function resolveAttachment(target) {
-    if (!attachments || !assetOutDir) return null;
+    if (!attachments) return null;
     const key = target.split('/').pop().trim().toLowerCase();
     const src = attachments.get(key);
     if (!src) return null;
     const fname = src.split(/[\\/]/).pop();
-    if (!copied.has(fname)) {
-      try {
-        if (!existsSync(assetOutDir)) mkdirSync(assetOutDir, { recursive: true });
-        copyFileSync(src, join(assetOutDir, fname));
-      } catch {
-        /* copy best-effort: a missing asset must not break the build */
-      }
-      copied.add(fname);
-    }
     return `${assetUrlBase}/${encodeURIComponent(fname)}`;
   }
 
