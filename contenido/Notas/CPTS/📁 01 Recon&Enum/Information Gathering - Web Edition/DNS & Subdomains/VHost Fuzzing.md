@@ -37,7 +37,7 @@ tags:
 # -w: Especifica la ruta del diccionario.
 # --append-domain: Añade el dominio base a cada palabra del diccionario.
 
-gobuster vhost -u http://<TARGET_IP> -w <WORDLIST_PATH> --append-domain
+gobuster vhost -u http://<TARGET_IP> -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-110000.txt --append-domain -t 64 -k --exclude-status 400,403,404 -o vhosts_output.txt
 ```
 
 ```bash
@@ -53,11 +53,7 @@ gobuster vhost -u http://<TARGET_IP>:<PORT> -w <WORDLIST_PATH> --append-domain -
 ## "Gotchas" y Troubleshooting
 
 * En las versiones nuevas de Gobuster, el flag `--append-domain` es un requisito estricto para que la herramienta construya correctamente los nombres de host completos. Si omites este flag, la enumeración fallará. En versiones antiguas, este flag no era necesario.
-
 * El descubrimiento de VHosts genera una cantidad masiva de tráfico que puede ser fácilmente detectada y bloqueada por un IDS (Sistema de Detección de Intrusos) o WAF (Web Application Firewall).
-
 * Si descubres un VHost pero tu navegador no logra resolverlo, es porque carece de registro DNS. Debes agregarlo manualmente al archivo `/etc/hosts` de tu máquina atacante apuntando a la `<TARGET_IP>`.
-
 * Los VHosts basados en nombre pueden presentar limitaciones operativas al trabajar con ciertos protocolos específicos como SSL/TLS.
-
 * En el caso de encontrar VHosts basados en puerto, no olvides que es obligatorio especificar el número del puerto directamente en la URL para poder interactuar con el servicio.

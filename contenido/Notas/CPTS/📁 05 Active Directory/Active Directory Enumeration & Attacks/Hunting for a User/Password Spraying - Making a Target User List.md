@@ -1,87 +1,144 @@
 ---
 tags:
-  - spraying
-  - userlist
-  - AD
+  - active-directory
+  - password-spraying
 ---
 ## Conceptos Clave (TL;DR)
 
-* Para ejecutar un ataque de password spraying exitoso, primero se requiere obtener una lista de usuarios válidos del dominio objetivo.
-* Es crítico enumerar y conocer la política de contraseñas (longitud mínima, complejidad, umbral de bloqueos y temporizador) antes de interactuar, para evitar bloquear cuentas accidentalmente en la red del cliente.
-* Si no se posee acceso a la red interna o a los servicios del dominio, se pueden construir listas iniciales mediante recursos externos como recolección de correos electrónicos o scraping de LinkedIn.
+- El password spraying requiere primero una lista de usuarios de dominio validos. Las fuentes principales son: SMB NULL session, LDAP anonymous bind, Kerbrute con wordlist, y credenciales ya obtenidas (LLMNR poisoning, cliente, etc.).
+- Antes de rociar, es critico obtener la politica de contrasenas del dominio: umbral de bloqueo (lockout threshold), bad password timer y complejidad minima. Sin eso, se arriesga bloquear cuentas masivamente.
+- Kerbrute usa Kerberos Pre-Auth para validar usuarios sin generar el Event ID 4625 (logon failure), haciendolo mas sigiloso. Sin embargo, los intentos fallidos de password spraying con Kerbrute SI cuentan para el lockout.
+- Si no hay acceso interno (sin sesion nula, sin LDAP anonimo, sin credenciales), se recurre a OSINT externo: email harvesting y linkedin2username para construir la lista.
 
-  
 ## Herramientas Clave
 
-* **enum4linux**: Enumera información del dominio, incluyendo usuarios, mediante sesiones SMB nulas.
-* **rpcclient**: Interactúa con endpoints RPC a través de SMB para listar usuarios mediante conexiones anónimas.
-* **[NetExec](../../../📂%2008%20Herramientas&Cheatsheets/NetExec.md)**: Extrae listas de usuarios vía SMB (con o sin credenciales previas) y muestra estadísticas cruciales como intentos fallidos (`badpwdcount`) y fecha de último fallo (`baddpwdtime`).
-* **ldapsearch / windapsearch**: Permiten consultar el directorio y extraer usuarios utilizando binds anónimos en el servicio LDAP.
-* **Kerbrute**: Enumera cuentas de Active Directory validando usuarios a través de la preautenticación de Kerberos de forma rápida y evadiendo ciertos mecanismos de monitoreo.
+- **enum4linux**: Enumeracion de usuarios via SMB NULL session. Flag `-U` para listar usuarios.
+- **rpcclient**: Cliente RPC para sesion nula SMB. Comando `enumdomusers` para listar usuarios del dominio.
+- **CrackMapExec (CME)**: Enumeracion de usuarios via SMB (anonimo o con credenciales). Muestra `badpwdcount` y `baddpwdtime`, crucial para evitar lockouts.
+- **ldapsearch**: Consultas LDAP manuales con filtros. Requiere especificar base DN y filtro de busqueda.
+- **windapsearch**: Wrapper de Python sobre LDAP para enumerar usuarios de forma mas comoda. Soporta bind anonimo.
+- **Kerbrute**: Validacion de usernames y password spraying via Kerberos Pre-Auth. Mas rapido y sigiloso que metodos SMB para enumeracion.
+- **linkedin2username**: Genera listas de posibles usernames a partir del perfil de LinkedIn de una empresa (OSINT externo).
 
-  
-## Metodología Paso a Paso
+## Metodologia Paso a Paso
 
-1. **Evaluar el Entorno y Política de Contraseñas**: Antes de cualquier intento de login masivo, se debe intentar extraer la política de contraseñas vía SMB nulo, LDAP anónimo o con credenciales comprometidas. Esto determina los tiempos de espera y el límite de intentos.
+### Fase 1 - Determinar el vector de enumeracion disponible
 
-2. **Enumeración No Autenticada (Red Interna)**: Si no se tienen credenciales, el primer paso lógico es buscar Controladores de Dominio que permitan sesiones SMB nulas o binds anónimos de LDAP para extraer la lista completa y exacta de usuarios del AD.
+Evalua que acceso tienes para elegir el metodo correcto:
 
-3. **Fuerza Bruta de Nombres de Usuario (Kerberos)**: Si las consultas anónimas a SMB/LDAP fallan, se recurre a Kerbrute utilizando listas de nombres probables (ej. listas de github). Se envían peticiones TGT sin preautenticación; si el KDC solicita preautenticación, el usuario existe.
+1. **Sin credenciales**: Intenta SMB NULL session o LDAP anonymous bind contra el DC.
+2. **Sin acceso a NULL/anonymous**: Usa Kerbrute con una wordlist de nombres probables (ej. `jsmith.txt`).
+3. **Sin acceso de red interno en absoluto**: Recurre a OSINT (linkedin2username, email harvesting).
+4. **Con credenciales validas**: Usa CrackMapExec autenticado para obtener la lista completa y el estado de badpwdcount.
 
-4. **Enumeración Autenticada**: Al conseguir cualquier credencial válida de dominio (o acceso SYSTEM en un host Windows), se consulta Active Directory de forma directa para volcar la lista íntegra de usuarios.
+### Fase 2 - Obtener la politica de contrasenas del dominio
 
-5. **Mantenimiento de Bitácoras**: Registrar cuentas objetivo, Controlador de Dominio atacado, fecha, hora y contraseñas utilizadas. Esto evita duplicar esfuerzos y permite entregar información al cliente para cruzar con sus logs ante alertas del sistema.
+Antes de cualquier spray, enumera la password policy. Con sesion nula, CME o credenciales es posible hacerlo. Esta informacion determina:
+- Cuantos intentos puedes hacer por ciclo de spray.
+- Cuanto tiempo esperar entre ciclos para que se reinicie el `badpwdcount`.
 
-  
+### Fase 3 - Construir y limpiar la lista de usuarios
+
+Ejecuta el metodo elegido y filtra la salida para obtener un archivo de texto plano con un usuario por linea. Esta lista sera el input del spray.
+
+### Fase 4 - Revisar el badpwdcount antes de atacar
+
+Con CrackMapExec, inspecciona el campo `badpwdcount` de cada usuario. Elimina o excluye de la lista a cuentas cuyo contador este cerca del umbral de bloqueo para no tirarlas accidentalmente.
+
+### Fase 5 - Documentar todo (obligatorio)
+
+Registra: cuentas objetivo, DC utilizado, hora/fecha del spray, contrasenas intentadas. Es necesario para el reporte y para no repetir esfuerzos.
+
 ## Cheat Sheet de Comandos
-```bash
-# Extraer lista limpia de usuarios usando sesión SMB nula con enum4linux
 
-enum4linux -U <TARGET_IP> | grep "user:" | cut -f2 -d"[" | cut -f1 -d"]"
+### SMB NULL Session con enum4linux
+
+```bash
+# -U: enumera usuarios del dominio via sesion nula SMB
+# La salida se filtra con grep y cut para obtener solo los nombres de usuario
+enum4linux -U <DC_IP> | grep "user:" | cut -f2 -d"[" | cut -f1 -d"]"
 ```
 
-```bash
-# Conexión anónima mediante rpcclient y comando interactivo para listar usuarios
-rpcclient -U "" -N <TARGET_IP>
+### SMB NULL Session con rpcclient
 
-# Una vez en la consola rpcclient, ejecutar:
+```bash
+# -U "": usuario en blanco para sesion nula
+# -N: sin contrasena (NULL session)
+rpcclient -U "" -N <DC_IP>
+```
+
+```
+# Dentro de la sesion interactiva de rpcclient:
+# enumdomusers lista todos los usuarios del dominio con su RID
 enumdomusers
 ```
 
-```bash
-# Enumerar usuarios a través de SMB mostrando badpwdcount (intentos fallidos actuales)
-crackmapexec smb <TARGET_IP> --users
-```
+### Enumeracion anonima SMB con CrackMapExec (sin credenciales)
 
 ```bash
-# Enumerar usuarios con un bind anónimo usando la herramienta nativa ldapsearch
-ldapsearch -h <TARGET_IP> -x -b "DC=<DOMAIN_PART_1>,DC=<DOMAIN_PART_2>" -s sub "(&(objectclass=user))" | grep sAMAccountName: | cut -f2 -d" "
+# --users: enumera usuarios del dominio via SMB
+# Muestra badpwdcount y baddpwdtime por usuario, util para evitar lockouts
+crackmapexec smb <DC_IP> --users
 ```
+
+### Enumeracion SMB con CrackMapExec (con credenciales)
 
 ```bash
-# Extraer usuarios vía LDAP anónimo usando el script windapsearch
-./windapsearch.py --dc-ip <TARGET_IP> -u "" -U
+# -u: usuario valido del dominio
+# -p: contrasena del usuario
+# --users: lista todos los usuarios del dominio autenticado
+sudo crackmapexec smb <DC_IP> -u <USER> -p <PASSWORD> --users
 ```
+
+### LDAP Anonymous Bind con ldapsearch
 
 ```bash
-# Validar nombres de usuario del dominio utilizando Kerbrute y un diccionario
-kerbrute userenum -d <DOMAIN> --dc <TARGET_IP> <PATH_TO_WORDLIST>
+# -h: host (DC)
+# -x: autenticacion simple (sin SASL), necesario para bind anonimo
+# -b: base DN del dominio (ej. DC=DOMAIN,DC=LOCAL)
+# -s sub: alcance de busqueda subarbol completo
+# Filtro (&(objectclass=user)): trae todos los objetos de tipo usuario
+# grep sAMAccountName + cut: extrae solo los nombres de cuenta
+ldapsearch -h <DC_IP> -x -b "DC=<DOMAIN>,DC=<TLD>" -s sub "(&(objectclass=user))" | grep sAMAccountName: | cut -f2 -d" "
 ```
+
+### LDAP Anonymous Bind con windapsearch
 
 ```bash
-# Volcar usuarios del dominio vía SMB utilizando credenciales válidas conocidas
-crackmapexec smb <TARGET_IP> -u <USER> -p '<PASSWORD>' --users
+# --dc-ip: IP del controlador de dominio
+# -u "": usuario en blanco para bind anonimo
+# -U: recuperar solo usuarios
+./windapsearch.py --dc-ip <DC_IP> -u "" -U
 ```
 
-  
+### Enumeracion de usuarios con Kerbrute (sin credenciales)
+
+```bash
+# userenum: modo de enumeracion de usuarios
+# -d: dominio objetivo
+# --dc: IP del controlador de dominio
+# /path/to/wordlist: lista de posibles nombres de usuario (ej. jsmith.txt)
+kerbrute userenum -d domain --dc <DC-IP> users.txt 2>&1 | grep "VALID USERNAME" | awk '{print $NF}' | awk -F'@' '{print $1}' | tee users_valid.txt
+```
+
+### Redirigir salida de usuarios a un archivo para usar en spray
+
+```bash
+# Ejemplo con enum4linux: guarda la lista limpia de usuarios en un archivo
+enum4linux -U <DC_IP> | grep "user:" | cut -f2 -d"[" | cut -f1 -d"]" > users.txt
+
+# Ejemplo con CME: extrae solo los nombres de usuario de la salida
+crackmapexec smb <DC_IP> --users | grep -oP '(?<=\\)[^\s]+' > users.txt
+```
+
 ## "Gotchas" y Troubleshooting
 
-* **Contadores de bloqueo descentralizados**: En entornos con múltiples Controladores de Dominio, el valor `badpwdcount` se mantiene de forma separada en cada servidor. Para conocer el total exacto de intentos fallidos de una cuenta, se debe consultar cada DC y sumar los valores, o consultar directamente al DC que posea el rol FSMO de PDC Emulator.
-
-* **Ventaja y Riesgo de Kerbrute**: El modo de enumeración de Kerbrute (`userenum`) no genera fallos de inicio de sesión (Evento 4625) y no bloquea cuentas. Sin embargo, genera Eventos 4768 (Solicitud de TGT), los cuales pueden ser detectados por el SIEM de los defensores.
-
-* **Cuidado al transicionar a Spraying con Kerbrute**: Si se cambia la modalidad de Kerbrute de enumerar a realizar *password spraying*, los intentos fallidos de preautenticación Kerberos sí sumarán al contador de bloqueos de la cuenta y pueden desencadenar un bloqueo.
-
-* **Abuso de cuentas de Computadora**: Si posees acceso SYSTEM en una máquina Windows unida al dominio, puedes consultar Active Directory porque una cuenta de computadora es tratada como una cuenta de usuario del dominio (con ligeras diferencias en confianzas de bosque) y permite la suplantación.
-
-* **Filtrado defensivo en CrackMapExec**: Al usar CrackMapExec, revisa siempre la columna `badpwdcount`. Debes eliminar inmediatamente de tu lista de objetivos a cualquier usuario que esté cerca del umbral de bloqueo de la política de contraseñas.
+- **badpwdcount se mantiene por DC**: En entornos multi-DC, cada controlador lleva su propio contador. Para el total real de intentos fallidos de una cuenta, hay que consultar todos los DCs o el DC con el rol FSMO de PDC Emulator.
+- **Kerbrute en enumeracion NO genera Event ID 4625** (logon failure), pero SI genera Event ID 4768 (TGT request). Si el Kerberos event logging esta habilitado via GPO, los defensores pueden detectar un volumen anomalo de 4768.
+- **Kerbrute en password spraying SI cuenta para el lockout**: La sigilosidad de Kerbrute aplica solo para la enumeracion de usernames. En cuanto cambias a spraying, los intentos fallidos de pre-auth cuentan igual que un logon failure normal.
+- **Cuenta SYSTEM = cuenta de dominio**: Si tienes ejecucion como SYSTEM en un host Windows unido al dominio, puedes consultar AD directamente porque el objeto de equipo actua como cuenta de usuario de dominio.
+- **Si no se conoce la password policy**: Contacta al cliente. Si no la proporcionan y el spray es necesario, ejecuta un solo intento cada pocas horas como ultimo recurso.
+- **Wordlist recomendada para Kerbrute**: `jsmith.txt` del repositorio `statistically-likely-usernames` en GitHub (48,705 nombres en formato flast). Es el punto de partida estandar.
+- **Prerequisito para ldapsearch**: Necesitas conocer el base DN exacto del dominio en formato `DC=DOMAIN,DC=TLD`. Se puede obtener del campo `defaultNamingContext` del Root DSE.
+- **windapsearch vs ldapsearch**: windapsearch es mas comodo (automatiza la deteccion del naming context), pero ldapsearch con filtros manuales da mas control. Aprender los filtros LDAP es recomendable para adaptarse.
+- **Recoleccion OSINT como ultimo recurso**: linkedin2username no garantiza que los usuarios existan en AD. La lista resultante es una aproximacion basada en el formato de usuario de la empresa y debe validarse antes del spray.
