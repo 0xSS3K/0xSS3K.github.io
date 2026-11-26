@@ -1,7 +1,7 @@
 export const SITE_NAME = 'SS3K';
 export const SITE_TAGLINE = 'Detección, respuesta y seguridad ofensiva';
 export const SITE_DESCRIPTION =
-  'Blog de Bruno Gómez (SS3K), analista de ciberseguridad en Santiago de Chile: informes de respuesta a incidentes, write-ups de máquinas, metodologías de pentesting y notas de estudio, explicados paso a paso.';
+  'Blog de Bruno Gómez Ferrara (SS3K), analista de ciberseguridad en Santiago de Chile: informes de respuesta a incidentes, write-ups de máquinas, metodologías de pentesting y notas de estudio, explicados paso a paso.';
 export const SITE_URL = 'https://ss3k.ss3k.workers.dev';
 export const SITE_LANG = 'es';
 
@@ -10,7 +10,7 @@ export const SITE_LANG = 'es';
 // name as the author (post byline, footer, meta tags).
 // `email` and `cv` are optional: leave them empty and their buttons disappear.
 export const AUTHOR = {
-  name:     'Bruno Gómez',
+  name:     'Bruno Gómez Ferrara',
   handle:   'SS3K',
   role:     'Analista de ciberseguridad · SOC y pentesting',
   location: 'Santiago, Chile',
@@ -128,7 +128,7 @@ export const EDUCATION: { title: string; institution?: string; period?: string; 
 
 export const ABOUT = {
   intro: [
-    'Soy Bruno Gómez, de Santiago de Chile. Llegué a la ciberseguridad por curiosidad y aprendí atacando: laboratorios, CTFs, Hack The Box (rango Hacker, 30+ máquinas) y mucha documentación.',
+    'Soy Bruno Gómez Ferrara, de Santiago de Chile. Llegué a la ciberseguridad por curiosidad y aprendí atacando: laboratorios, CTFs, Hack The Box (rango Hacker, 30+ máquinas) y mucha documentación.',
     'Con el tiempo entendí que atacar y defender son el mismo conocimiento. Cuando ejecuto una técnica en un laboratorio, lo siguiente que hago es buscar qué evento la delata y cómo escribir la regla que la detecta. Por eso hoy trabajo los dos lados: detección y respuesta, y pentesting.',
     'Desde diciembre de 2024 creo y mantengo sitios web para pymes: hosting, dominios, DNS, certificados, respaldos y atención directa a clientes. También he reportado vulnerabilidades de forma responsable a organizaciones públicas y privadas.',
     'Escribo este blog para que lo que aprendo le sirva a alguien más: informes de incidentes, write-ups de máquinas retiradas, metodologías y mis notas de estudio.',
