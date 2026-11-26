@@ -7,11 +7,25 @@ import { ABOUT, AUTHOR, NOW, FOCUS, EDUCATION } from '../config';
   <header class="page-head">
     <h1>{AUTHOR.name}</h1>
     <p>{AUTHOR.role} · {AUTHOR.location}</p>
+    {AUTHOR.availability && <p class="status"><span aria-hidden="true"></span>{AUTHOR.availability}</p>}
+    <p class="lang"><a href="/en" hreflang="en" lang="en">Read in English →</a></p>
   </header>
 
   <!-- Edit ABOUT in src/config.ts -->
   <section class="block prose">
     {ABOUT.intro.map(p => <p>{p}</p>)}
+  </section>
+
+  <section class="block">
+    <h2 class="section-label">Experiencia</h2>
+    <ul class="list">
+      {ABOUT.highlights.map(h => (
+        <li>
+          <span class="row"><span class="row__title">{h.title}</span></span>
+          <span class="row__sub">{h.detail}</span>
+        </li>
+      ))}
+    </ul>
   </section>
 
   <section class="block">
@@ -62,6 +76,12 @@ import { ABOUT, AUTHOR, NOW, FOCUS, EDUCATION } from '../config';
 
 <style>
   .block { margin-bottom: 3rem; }
+
+  .status { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0.9rem; padding: 0.3rem 0.75rem; border: 1px solid var(--border-hi); border-radius: 999px; font-size: 0.85rem; color: var(--text-bold); }
+  .status span { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #3fb950; flex: none; }
+  .lang { margin-top: 0.6rem; font-size: 0.85rem; }
+  .lang a { color: var(--text-dim); }
+  .lang a:hover { color: var(--accent); }
 
   .list { list-style: none; display: grid; gap: 0.75rem; }
   .row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }

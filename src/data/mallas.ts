@@ -25,7 +25,7 @@ export interface Malla {
 export const MALLAS: Record<string, Malla> = {
   redes: {
     title: 'Malla curricular',
-    source: 'Ingeniería en Redes y Telecomunicaciones · asignaturas de especialidad.',
+    source: 'Ingeniería en Conectividad y Redes (Duoc UC) · asignaturas de especialidad.',
     courses: [
       { semester: 1, code: 'AAY1101', name: 'Introducción a las Telecomunicaciones' },
       { semester: 1, code: 'AAY1102', name: 'Soporte Computacional IT Essentials', cert: true },

@@ -1,7 +1,7 @@
 export const SITE_NAME = 'SS3K';
-export const SITE_TAGLINE = 'Seguridad ofensiva y redes, paso a paso';
+export const SITE_TAGLINE = 'Detección, respuesta y seguridad ofensiva';
 export const SITE_DESCRIPTION =
-  'Write-ups de máquinas, metodologías de pentesting y apuntes de redes explicados paso a paso, para aprender seguridad ofensiva e infraestructura entendiendo el porqué de cada técnica.';
+  'Blog de Bruno Gómez (SS3K), analista de ciberseguridad en Santiago de Chile: informes de respuesta a incidentes, write-ups de máquinas, metodologías de pentesting y notas de estudio, explicados paso a paso.';
 export const SITE_URL = 'https://ss3k.ss3k.workers.dev';
 export const SITE_LANG = 'es';
 
@@ -10,64 +10,93 @@ export const SITE_LANG = 'es';
 // name as the author (post byline, footer, meta tags).
 // `email` and `cv` are optional: leave them empty and their buttons disappear.
 export const AUTHOR = {
-  name:     'Bruno',
+  name:     'Bruno Gómez',
   handle:   'SS3K',
-  role:     'Seguridad ofensiva · Redes e infraestructura',
-  location: 'Chile',
+  role:     'Analista de ciberseguridad · SOC y pentesting',
+  location: 'Santiago, Chile',
   // Status pill on /about. Empty string hides it.
-  availability: 'Abierto a prácticas y oportunidades en ciberseguridad',
-  email: '',          // e.g. 'contacto@tudominio.cl'
+  availability: 'Disponible full time · SOC, ciberseguridad o pentest junior',
+  email: 'brunoandresgomezferrara@gmail.com',
   cv:    '',          // e.g. '/cv.pdf' (drop the file in public/)
   linkedin: 'https://www.linkedin.com/in/ss3k',
   github:   'https://github.com/0xSS3K',
 };
 
-// Home hero. About the reader and what they get, not about you.
+// Home hero. Who writes it and what the reader gets.
 export const HERO_LEAD =
-  'Write-ups de máquinas, metodologías de pentesting y apuntes de redes explicados paso a paso. Para quien está aprendiendo seguridad ofensiva e infraestructura y quiere entender el porqué detrás de cada técnica.';
+  'Soy Bruno, analista de ciberseguridad en Santiago. Aprendí atacando y hoy trabajo los dos lados: detectar ataques en logs, alertas y tráfico, y encontrar vulnerabilidades antes que otro. Aquí publico informes de incidentes, write-ups, metodologías y mis notas de estudio.';
+
+// Featured work on the home page, above the latest posts. Keep 2–3 items:
+// this is what a recruiter clicks. `kind` is a short label ('SOC', 'Pentest').
+export const FEATURED: { title: string; href: string; kind: string; detail: string }[] = [
+  {
+    title: 'Informe forense de tráfico: IcedID y C2 de post-explotación',
+    href: '/posts/informe-forense-pcap-icedid',
+    kind: 'SOC · DFIR',
+    detail: 'Análisis de un PCAP con Wireshark, Zeek y Suricata: línea de tiempo, IoC, MITRE ATT&CK y reglas de detección probadas.',
+  },
+  {
+    title: 'HTB Yummy (Hard): de un JWT forjado a root',
+    href: '/posts/htb-yummy',
+    kind: 'Pentest',
+    detail: 'Directory traversal, clave RSA débil factorizada para forjar un JWT, SQLi con escritura de archivos y abuso de crons.',
+  },
+  {
+    title: 'PoC para CVE-2024-10914',
+    href: 'https://github.com/0xSS3K/CVE-2024-10914__POC',
+    kind: 'Pentest · Código',
+    detail: 'Exploit en Python para una inyección de comandos en una interfaz CGI, desde la entrada hasta la ejecución remota.',
+  },
+];
 
 // Post categories (folder tags, see src/lib/posts.ts). Shown as filters on /posts.
 export const CATEGORIES = [
+  { label: 'Informes',     tag: 'articulo' },
   { label: 'Write-ups',    tag: 'writeup' },
   { label: 'Metodologías', tag: 'metodologia' },
-  { label: 'Artículos',    tag: 'articulo' },
 ];
 
 // "Ahora mismo": short, current status lines. Shown on /about.
 export const NOW = [
-  'Matriculado en Ingeniería en Redes y Telecomunicaciones (inicio 2027)',
-  'Preparando la certificación CPTS de Hack The Box',
-  'Publicando write-ups de máquinas retiradas',
+  'Buscando mi primer rol full time como Analista SOC, analista de ciberseguridad o pentester junior',
+  'Construyendo un laboratorio de Active Directory donde ejecuto ataques y escribo su detección (Wazuh + Sysmon + Sigma)',
+  'Avanzando los recorridos CDSA y CPTS de Hack The Box',
+  'Desde 2027: Ingeniería en Conectividad y Redes en Duoc UC, jornada vespertina',
 ];
 
 // Areas of work. Shown as skills on /about.
 // `note` adds a small badge next to the area name (e.g. 'en formación').
 export const FOCUS: { area: string; slug: string; note?: string; items: string[] }[] = [
   {
+    area: 'Detección y respuesta',
+    slug: 'blue',
+    items: ['SIEM (Splunk, Elastic)', 'Windows Event Logs y Sysmon', 'Suricata y Zeek', 'Wireshark / tcpdump', 'Reglas Sigma y YARA', 'Informes de incidente', 'MITRE ATT&CK'],
+  },
+  {
     area: 'Pentesting web',
     slug: 'web',
-    items: ['SQLi', 'XSS', 'LFI / RFI', 'File upload', 'Command injection', 'IDOR', 'CMS (WordPress, Joomla, Drupal)'],
+    items: ['OWASP WSTG', 'SQLi', 'XSS', 'LFI / RFI', 'Command injection', 'IDOR', 'CMS (WordPress, Joomla, Drupal)'],
   },
   {
     area: 'Active Directory',
     slug: 'active-directory',
-    items: ['Enumeración', 'Kerberos', 'BloodHound', 'NetExec', 'Movimiento lateral'],
+    items: ['Enumeración', 'Kerberos', 'BloodHound', 'NetExec', 'Movimiento lateral', 'Detección de estos ataques'],
   },
   {
     area: 'Post-explotación',
     slug: 'post-ex',
-    items: ['Privesc Linux', 'Privesc Windows', 'Pivoting y tunneling', 'Transferencia de archivos'],
+    items: ['Privesc Linux', 'Privesc Windows', 'Pivoting y tunneling'],
   },
   {
-    area: 'Recon y herramientas',
+    area: 'Herramientas y código',
     slug: 'recon',
-    items: ['Nmap', 'ffuf', 'sqlmap', 'Metasploit', 'Hashcat', 'Python'],
+    items: ['Python', 'Bash', 'Nmap', 'Burp Suite', 'ffuf', 'Metasploit', 'Hashcat', 'Git'],
   },
   {
     area: 'Redes e infraestructura',
     slug: 'redes',
     note: 'en formación',
-    items: ['Modelo OSI y TCP/IP', 'Enrutamiento y switching', 'Servicios de red', 'Telecomunicaciones'],
+    items: ['Modelo OSI y TCP/IP', 'Enrutamiento y switching', 'Fortinet (NSE)', 'Hosting, DNS y TLS'],
   },
 ];
 
@@ -75,41 +104,48 @@ export const FOCUS: { area: string; slug: string; note?: string; items: string[]
 // section (folder slug under notas/); `institution` and `period` are optional.
 export const EDUCATION: { title: string; institution?: string; period?: string; detail: string; notes?: string }[] = [
   {
-    title: 'Ingeniería en Redes y Telecomunicaciones',
-    institution: '',   // e.g. nombre de tu universidad o instituto
+    title: 'Ingeniería en Conectividad y Redes',
+    institution: 'Duoc UC · jornada vespertina',
     period: 'Desde 2027',
-    detail: 'Elegí esta carrera para sumar a la seguridad ofensiva una base sólida en infraestructura: redes, enrutamiento, telecomunicaciones y sistemas.',
+    detail: 'Base formal en infraestructura: redes, enrutamiento, telecomunicaciones y sistemas.',
     notes: 'redes',
   },
   {
-    title: 'Seguridad ofensiva (autodidacta)',
+    title: 'Seguridad defensiva (CDSA)',
+    institution: 'Hack The Box Academy',
+    period: 'En curso',
+    detail: 'Incident handling, SIEM, threat hunting, análisis de tráfico, malware y forense digital.',
+    notes: 'cdsa',
+  },
+  {
+    title: 'Seguridad ofensiva (CPTS)',
     institution: 'Hack The Box Academy, CTFs y laboratorios propios',
     period: 'En curso',
-    detail: 'Ruta de pentesting completa: reconocimiento, ataques web, Active Directory, post-explotación y escalada de privilegios.',
+    detail: 'Reconocimiento, ataques web, Active Directory, post-explotación y reporte.',
     notes: 'cpts',
   },
 ];
 
 export const ABOUT = {
   intro: [
-    'Soy Bruno, de Chile. Llegué a la ciberseguridad por curiosidad: empecé a aprender seguridad ofensiva por mi cuenta, a base de laboratorios, CTFs y mucha documentación, y no he parado desde entonces.',
-    'Rompiendo máquinas me di cuenta de que lo que más me atrae es la infraestructura que hay debajo: cómo se comunican los equipos, cómo se segmenta una red y cómo se diseña algo para que resista. Por eso decidí estudiar Ingeniería en Redes y Telecomunicaciones: quiero entender a fondo lo que hoy aprendo a atacar.',
-    'He reportado vulnerabilidades a organizaciones públicas y privadas, participo en CTFs y practico de forma constante en Hack The Box. Casi todo lo que sé viene de probar, fallar y volver a intentarlo.',
-    'Escribo este blog para que lo que aprendo le sirva a alguien más: write-ups de máquinas retiradas, metodologías de pentesting, mis notas de la CPTS y los apuntes de la carrera, explicados como me habría gustado encontrarlos cuando empecé.',
+    'Soy Bruno Gómez, de Santiago de Chile. Llegué a la ciberseguridad por curiosidad y aprendí atacando: laboratorios, CTFs, Hack The Box (rango Hacker, 30+ máquinas) y mucha documentación.',
+    'Con el tiempo entendí que atacar y defender son el mismo conocimiento. Cuando ejecuto una técnica en un laboratorio, lo siguiente que hago es buscar qué evento la delata y cómo escribir la regla que la detecta. Por eso hoy trabajo los dos lados: detección y respuesta, y pentesting.',
+    'Desde diciembre de 2024 creo y mantengo sitios web para pymes: hosting, dominios, DNS, certificados, respaldos y atención directa a clientes. También he reportado vulnerabilidades de forma responsable a organizaciones públicas y privadas.',
+    'Escribo este blog para que lo que aprendo le sirva a alguien más: informes de incidentes, write-ups de máquinas retiradas, metodologías y mis notas de estudio.',
   ],
 
   // Highlights for the "Experiencia" block on /about.
   highlights: [
-    { title: 'Reporte de vulnerabilidades', detail: 'Hallazgos reportados a organizaciones públicas y privadas.' },
-    { title: 'CTFs',                        detail: 'Participación en competencias de seguridad ofensiva.' },
-    { title: 'Hack The Box',                detail: 'Resolución y documentación de máquinas de dificultad media y alta.' },
-    { title: 'Ruta CPTS',                   detail: 'Metodología completa documentada: recon, web, AD, post-explotación y reporte.' },
+    { title: 'Desarrollo web y soporte freelance', detail: 'Sitios para pymes desde diciembre de 2024.' },
+    { title: 'Divulgación responsable',           detail: 'Vulnerabilidades reportadas a organizaciones públicas y privadas.' },
+    { title: 'Informe de respuesta a incidentes', detail: 'Análisis forense de tráfico con IoC, línea de tiempo y reglas Suricata.' },
+    { title: 'Hack The Box',                      detail: 'Rango Hacker, máquinas de dificultad media y alta.' },
   ],
 
   links: [
-    { label: 'linkedin',  href: 'https://www.linkedin.com/in/ss3k' },
-    { label: 'github',    href: 'https://github.com/0xSS3K' },
-    { label: 'instagram', href: 'https://www.instagram.com/_ss3k_/' },
+    { label: 'linkedin',     href: 'https://www.linkedin.com/in/ss3k' },
+    { label: 'github',       href: 'https://github.com/0xSS3K' },
+    { label: 'hack the box', href: 'https://app.hackthebox.com/public/users/1646391' },
   ],
 };
 
@@ -143,8 +179,8 @@ export const CERTS: Record<string, CertMeta> = {
     description: 'Notas del recorrido CDSA: incident handling, SIEM, threat hunting, análisis de tráfico, malware y forense digital.',
   },
   redes: {
-    name: 'Redes y Telecom',
-    full: 'Ingeniería en Redes y Telecomunicaciones',
+    name: 'Conectividad y Redes',
+    full: 'Ingeniería en Conectividad y Redes (Duoc UC)',
     issuer: 'Carrera universitaria',
     kind: 'carrera',
     description: 'Apuntes de la carrera: fundamentos de redes, enrutamiento y switching, telecomunicaciones y sistemas, siempre con la mirada puesta en la seguridad.',
