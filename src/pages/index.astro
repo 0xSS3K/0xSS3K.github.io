@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PostCard   from '../components/PostCard.astro';
 import { getPosts } from '../lib/posts';
 import { getCerts } from '../lib/certs';
-import { HERO_LEAD } from '../config';
+import { HERO_LEAD, FEATURED, AUTHOR } from '../config';
 
 const posts  = await getPosts();
 const latest = posts.slice(0, 5);
@@ -15,7 +15,30 @@ const certs  = await getCerts();
     <h1>SS3K</h1>
     <!-- Edit HERO_LEAD in src/config.ts -->
     <p>{HERO_LEAD}</p>
+    <p class="intro__links">
+      <a href="/about">Sobre mí</a>
+      <a href={AUTHOR.linkedin}>LinkedIn</a>
+      <a href={AUTHOR.github}>GitHub</a>
+      <a href="/en" hreflang="en" lang="en">English</a>
+    </p>
   </section>
+
+  {FEATURED.length > 0 && (
+    <section class="block">
+      <h2 class="section-label">Destacado</h2>
+      <ul class="featured">
+        {FEATURED.map(f => (
+          <li>
+            <a href={f.href}>
+              <span class="featured__kind">{f.kind}</span>
+              <span class="featured__title">{f.title}</span>
+              <span class="featured__detail">{f.detail}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 
   <section class="block">
     <h2 class="section-label">Recientes</h2>
@@ -63,6 +86,17 @@ const certs  = await getCerts();
     max-width: 58ch;
     margin: 0;
   }
+
+  .intro__links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin-top: 1.1rem !important; font-size: 0.92rem; }
+  .intro__links a { color: var(--text); text-decoration: underline; text-decoration-color: var(--border-hi); text-underline-offset: 3px; }
+  .intro__links a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+
+  .featured { list-style: none; display: grid; gap: 0.75rem; }
+  .featured a { display: grid; gap: 0.2rem; padding: 0.9rem 1rem; border: 1px solid var(--border); border-radius: 8px; transition: border-color 0.15s ease; }
+  .featured a:hover { border-color: var(--accent); }
+  .featured__kind { font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent); }
+  .featured__title { color: var(--text-bold); font-weight: 500; }
+  .featured__detail { color: var(--text-dim); font-size: 0.92rem; }
 
   .block { margin-top: 3.5rem; }
   .none { color: var(--text-dim); }

@@ -3,7 +3,7 @@ title: Sobre estas notas
 tags: [redes, carrera]
 ---
 
-Apuntes de **Ingeniería en Redes y Telecomunicaciones**, organizados ramo por ramo. Te sirven si estás cursando algo parecido o si vienes del pentesting y quieres entender a fondo la infraestructura que estás atacando: cómo se comunican los equipos, cómo se segmenta una red y cómo se diseña para que resista.
+Apuntes de **Ingeniería en Conectividad y Redes (Duoc UC)**, organizados ramo por ramo. Te sirven si estás cursando algo parecido o si vienes del pentesting y quieres entender a fondo la infraestructura que estás atacando: cómo se comunican los equipos, cómo se segmenta una red y cómo se diseña para que resista.
 
 ## Cómo está organizado
 
