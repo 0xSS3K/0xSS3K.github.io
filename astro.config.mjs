@@ -10,7 +10,7 @@ const obsidianMaps = buildObsidianMaps();
 copyAttachments(obsidianMaps);
 
 export default defineConfig({
-  site: 'https://ss3k.ss3k.workers.dev',
+  site: 'https://0xss3k.github.io',
   output: 'static',
   integrations: [sitemap()],
   markdown: {

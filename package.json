@@ -5,9 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview",
-    "deploy": "astro build && wrangler deploy",
-    "cf:login": "wrangler login"
+    "preview": "astro preview"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
@@ -17,8 +15,5 @@
     "astro": "^5.8.0",
     "github-slugger": "^2.0.0",
     "pdfjs-dist": "^6.5.438"
-  },
-  "devDependencies": {
-    "wrangler": "^4.16.0"
   }
 }

@@ -2,7 +2,7 @@
 
 Esta carpeta (`hacking/Blog/contenido/`) es el contenido del blog. Lo que pongas en `Posts/` o `Notas/` queda **público en el sitio**. El resto del vault no se publica.
 
-Lo que escribas aquí se publica solo en https://ss3k.ss3k.workers.dev unos 5 minutos después de que dejes de escribir.
+Lo que escribas aquí se publica solo en https://0xss3k.github.io unos 5 minutos después de que dejes de escribir.
 
 ## Dónde va cada cosa
 
@@ -22,7 +22,7 @@ Las subcarpetas dentro de un ramo o de CPTS se convierten en secciones del índi
 1. Crea la nota en `00 Borradores/` e inserta la plantilla (`Alt + T`).
 2. Escríbela con calma: esa carpeta nunca sale de este PC.
 3. Cuando esté lista, arrástrala a su carpeta de destino.
-4. Espera unos 5 minutos sin editar. El plugin Git la sube a GitHub y Cloudflare actualiza el sitio 1 o 2 minutos después.
+4. Espera unos 5 minutos sin editar. El plugin Git la sube a GitHub y GitHub Actions actualiza el sitio 1 o 2 minutos después.
 
 ## Reglas por tipo de nota
 
@@ -51,7 +51,7 @@ Para despublicar algo sin borrarlo, agrega `draft: true` a sus propiedades o dev
 ## Si algo no aparece
 
 - Revisa que el plugin Git no muestre errores (abajo a la derecha).
-- Mira las compilaciones en https://dash.cloudflare.com, en **Workers & Pages → ss3k → Deployments**. Si una falla, el sitio sigue con la versión anterior.
+- Mira las compilaciones en https://github.com/0xSS3K/0xSS3K.github.io/actions. Si una falla, el sitio sigue con la versión anterior.
 - La causa más común es una nota con las propiedades mal escritas, por ejemplo unas comillas sin cerrar. El error nombra el archivo. Mientras no la corrijas, ninguna nota nueva se publica.
 
 ## Agregar una sección nueva

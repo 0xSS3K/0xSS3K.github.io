@@ -93,7 +93,7 @@ export function buildObsidianMaps(): ObsidianMaps {
  *
  * Runs once when astro.config loads, BEFORE the build copies public/. It must
  * not depend on rendering: Astro caches rendered markdown between builds
- * (node_modules/.astro, which Cloudflare keeps across deploys), so a plugin
+ * (node_modules/.astro, which a CI build cache may keep across deploys), so a plugin
  * that copied files while rendering skipped every unchanged post and the
  * deploy shipped without its PDFs and images.
  */

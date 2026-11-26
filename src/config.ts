@@ -2,7 +2,7 @@ export const SITE_NAME = 'SS3K';
 export const SITE_TAGLINE = 'Detección, respuesta y seguridad ofensiva';
 export const SITE_DESCRIPTION =
   'Blog de Bruno Gómez Ferrara (SS3K), analista de ciberseguridad en Santiago de Chile: informes de respuesta a incidentes, write-ups de máquinas, metodologías de pentesting y notas de estudio, explicados paso a paso.';
-export const SITE_URL = 'https://ss3k.ss3k.workers.dev';
+export const SITE_URL = 'https://0xss3k.github.io';
 export const SITE_LANG = 'es';
 
 // ─── author ─────────────────────────────────────────────────────────────────
