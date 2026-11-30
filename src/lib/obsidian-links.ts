@@ -15,9 +15,10 @@ const CONTENT_DIR = fileURLToPath(new URL('../../contenido', import.meta.url));
 const NOTES_DIR = join(CONTENT_DIR, 'Notas');
 const POSTS_DIR = join(CONTENT_DIR, 'Posts');
 
-// Images and PDFs pasted into a note are published as attachments.
+// Images, PDFs and videos placed next to a note are published as attachments.
 const ATTACHMENT_EXT = new Set([
   '.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp', '.avif', '.bmp', '.ico', '.pdf',
+  '.mp4', '.webm', '.vtt',
 ]);
 
 export interface ObsidianMaps {
@@ -72,7 +73,7 @@ export function buildObsidianMaps(): ObsidianMaps {
     if (!links.has(base.toLowerCase())) links.set(base.toLowerCase(), `/posts/${slugify(base)}`);
   }
 
-  // Obsidian saves pasted images and PDFs next to the note.
+  // Obsidian saves pasted images, PDFs and videos next to the note.
   const attachments = new Map<string, string>();
   for (const f of [...files, ...postFiles]) {
     if (ATTACHMENT_EXT.has(extname(f).toLowerCase())) {

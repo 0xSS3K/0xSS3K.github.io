@@ -3,6 +3,7 @@ import BaseLayout from './BaseLayout.astro';
 import { formatDate } from '../lib/posts';
 import { AUTHOR } from '../config';
 import PdfViewer from '../components/PdfViewer.astro';
+import VideoEmbed from '../components/VideoEmbed.astro';
 
 interface Props {
   title: string;
@@ -28,6 +29,7 @@ const { title, date, description, minutes, related = [] } = Astro.props;
 
     <slot />
 <PdfViewer />
+<VideoEmbed />
 
     <footer class="post-footer">
       {related.length > 0 && (

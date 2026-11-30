@@ -83,8 +83,13 @@ const certs  = await getCerts();
   .intro p {
     color: var(--text-dim);
     font-size: 1.08rem;
-    max-width: 58ch;
     margin: 0;
+    text-wrap: pretty;
+  }
+  /* Same width as the rest of the column, justified on wide screens only
+     (on phones justify opens big gaps between words). */
+  @media (min-width: 640px) {
+    .intro p:not(.intro__links) { text-align: justify; hyphens: auto; }
   }
 
   .intro__links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin-top: 1.1rem !important; font-size: 0.92rem; }

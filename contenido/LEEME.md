@@ -38,6 +38,11 @@ La carpeta define la categoría: no hace falta poner la etiqueta `writeup` o `me
 
 **PDF:** arrastra el PDF junto a la nota y escribe `![[archivo.pdf]]` en una línea propia. En el blog se muestra con un visor (páginas, zoom, descarga y pantalla completa). Con `![[archivo.pdf|Título]]` cambias el nombre que aparece en la barra del visor.
 
+**Video:** dos opciones.
+
+- *Subido al blog* (videos cortos): comprímelo primero con `scripts/optimizar-video.sh grabacion.mkv "contenido/Posts/Artículos/mi-video.mp4"` (desde la raíz del repo). Deja el `.mp4` y un poster `.jpg` con el mismo nombre junto a la nota y escribe `![[mi-video.mp4]]` o `![[mi-video.mp4|Título]]` en una línea propia. Si además hay un `mi-video.vtt`, se usa como subtítulos. **GitHub rechaza archivos de más de 100 MB** y un push fallido frena todas las publicaciones; el script avisa antes.
+- *YouTube* (videos largos; súbelo como "No listado" si no quieres que aparezca en tu canal): pega `![Título](https://www.youtube.com/watch?v=…)`. El blog muestra solo la miniatura y carga el reproductor (sin cookies) al hacer clic. Acepta `&t=90` para empezar en un segundo dado.
+
 **Enlaces:** `[[Nombre de la nota]]` funciona entre notas y posts. Los callouts `> [!note]` también se ven en el blog.
 
 ## Antes de publicar

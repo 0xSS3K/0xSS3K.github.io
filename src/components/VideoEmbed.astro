@@ -1,0 +1,44 @@
+---
+// Client side of the YouTube embeds produced by remark-obsidian
+// (`![](https://youtu.be/ID)`). The page ships only a thumbnail and a link;
+// the real player (youtube-nocookie, no cookies until play) is created on
+// click. Local videos (`![[demo.mp4]]`) are plain <video> and need no script.
+---
+
+<script>
+  function play(link: HTMLAnchorElement) {
+    const id = link.dataset.yt!;
+    const params = new URLSearchParams({ autoplay: '1', rel: '0', playsinline: '1' });
+    if (link.dataset.start) params.set('start', link.dataset.start);
+
+    const iframe = document.createElement('iframe');
+    iframe.src = `https://www.youtube-nocookie.com/embed/${id}?${params}`;
+    iframe.title = link.dataset.title || 'Video de YouTube';
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.className = 'yt-frame';
+    link.replaceWith(iframe);
+    iframe.focus();
+  }
+
+  document.addEventListener('click', (e) => {
+    const link = (e.target as Element | null)?.closest<HTMLAnchorElement>('a.yt-facade');
+    if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    play(link);
+  });
+
+  // Warm up the connection when the visitor shows intent to play.
+  let warmed = false;
+  document.addEventListener('pointerover', (e) => {
+    if (warmed || !(e.target as Element | null)?.closest?.('a.yt-facade')) return;
+    warmed = true;
+    for (const href of ['https://www.youtube-nocookie.com', 'https://www.google.com', 'https://i.ytimg.com']) {
+      const l = document.createElement('link');
+      l.rel = 'preconnect';
+      l.href = href;
+      document.head.append(l);
+    }
+  });
+</script>
