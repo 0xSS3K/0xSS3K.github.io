@@ -61,7 +61,7 @@ export const NOW = [
   'Buscando mi primer rol full time como Analista SOC, analista de ciberseguridad o pentester junior',
   'Construyendo un laboratorio de Active Directory donde ejecuto ataques y escribo su detección (Wazuh + Sysmon + Sigma)',
   'Avanzando los recorridos CDSA y CPTS de Hack The Box',
-  'Desde 2027: Ingeniería en Conectividad y Redes en Duoc UC, jornada vespertina',
+  'Desde 2027: Ingeniería en Redes y Telecomunicaciones en Duoc UC, jornada vespertina',
 ];
 
 // Areas of work. Shown as skills on /about.
@@ -104,7 +104,7 @@ export const FOCUS: { area: string; slug: string; note?: string; items: string[]
 // section (folder slug under notas/); `institution` and `period` are optional.
 export const EDUCATION: { title: string; institution?: string; period?: string; detail: string; notes?: string }[] = [
   {
-    title: 'Ingeniería en Conectividad y Redes',
+    title: 'Ingeniería en Redes y Telecomunicaciones',
     institution: 'Duoc UC · jornada vespertina',
     period: 'Desde 2027',
     detail: 'Base formal en infraestructura: redes, enrutamiento, telecomunicaciones y sistemas.',
@@ -179,8 +179,8 @@ export const CERTS: Record<string, CertMeta> = {
     description: 'Notas del recorrido CDSA: incident handling, SIEM, threat hunting, análisis de tráfico, malware y forense digital.',
   },
   redes: {
-    name: 'Conectividad y Redes',
-    full: 'Ingeniería en Conectividad y Redes (Duoc UC)',
+    name: 'Redes y Telecomunicaciones',
+    full: 'Ingeniería en Redes y Telecomunicaciones (Duoc UC)',
     issuer: 'Carrera universitaria',
     kind: 'carrera',
     description: 'Apuntes de la carrera: fundamentos de redes, enrutamiento y switching, telecomunicaciones y sistemas, siempre con la mirada puesta en la seguridad.',
