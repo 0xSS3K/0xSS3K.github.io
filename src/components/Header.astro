@@ -10,7 +10,7 @@ const pathname = Astro.url.pathname;
 
 const navLinks = [
   { label: 'Posts',    href: '/posts' },
-  { label: 'Notas',    href: '/certs' },
+  { label: 'Notas',    href: '/certs', pulse: true },
   { label: 'Sobre mí', href: '/about' },
 ];
 
@@ -28,6 +28,7 @@ const isActive = (href: string) => pathname.startsWith(href);
             <li>
               <a href={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>
                 {link.label}
+                {link.pulse && <span class="nav-pulse" aria-hidden="true"></span>}
               </a>
             </li>
           ))}
@@ -118,6 +119,39 @@ const isActive = (href: string) => pathname.startsWith(href);
   }
   nav a:hover,
   nav a[aria-current='page'] { color: var(--text-bold); }
+
+  /* "Notas": a small amber dot with a slow ring, like a notification. */
+  nav a { position: relative; }
+  .nav-pulse {
+    position: absolute;
+    top: -0.05rem;
+    right: -0.5rem;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: nav-dot 2.8s ease-in-out infinite;
+  }
+  .nav-pulse::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid var(--accent);
+    animation: nav-ring 2.8s ease-out infinite;
+  }
+  @keyframes nav-dot {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.55; }
+  }
+  @keyframes nav-ring {
+    0%       { transform: scale(1);   opacity: 0.7; }
+    70%, 100% { transform: scale(3); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav-pulse, .nav-pulse::after { animation: none; }
+    .nav-pulse::after { display: none; }
+  }
 
   /* Light/dark switch: a bordered track with a sliding knob. */
   .theme-toggle {
