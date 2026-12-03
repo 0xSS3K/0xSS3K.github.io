@@ -1,0 +1,567 @@
+---
+// Search box for one notes section (CPTS, CDSA, …). Rendered in the site header
+// on cert pages only. The trigger looks like an input; it opens a command-palette
+// dialog that searches /certs/<cert>/search.json (built by src/lib/search-index.ts,
+// fetched on first open). Shortcuts: Ctrl/Cmd+K or "/" open it; ↑ ↓ move; Enter opens; Esc closes.
+interface Props {
+  cert: string; // slug, e.g. "cpts"
+  name: string; // display name, e.g. "CPTS"
+}
+const { cert, name } = Astro.props;
+---
+
+<cert-search data-cert={cert} data-name={name}>
+  <button type="button" class="cs-trigger" data-cs-open aria-label={`Buscar en las notas de ${name}`} title={`Buscar en ${name} (Ctrl+K)`}>
+    <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+      <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2" />
+      <path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+    </svg>
+    <span class="cs-trigger__label">Buscar en {name}</span>
+    <kbd class="cs-trigger__kbd" data-cs-kbd>Ctrl K</kbd>
+  </button>
+
+  <dialog class="cs-dialog" aria-label={`Buscar en ${name}`}>
+    <div class="cs-panel">
+      <div class="cs-bar">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2" />
+          <path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <input
+          type="search"
+          class="cs-input"
+          placeholder={`Buscar en las notas de ${name}…`}
+          autocomplete="off"
+          spellcheck="false"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls={`cs-results-${cert}`}
+          aria-autocomplete="list"
+        />
+        <button type="button" class="cs-close" data-cs-close aria-label="Cerrar">esc</button>
+      </div>
+      <p class="cs-status" aria-live="polite"></p>
+      <ul class="cs-results" id={`cs-results-${cert}`} role="listbox"></ul>
+      <div class="cs-foot" aria-hidden="true">
+        <span><kbd>↑</kbd><kbd>↓</kbd> moverse</span>
+        <span><kbd>↵</kbd> abrir</span>
+        <span><kbd>esc</kbd> cerrar</span>
+      </div>
+    </div>
+  </dialog>
+</cert-search>
+
+<script>
+  type Section = [string, string, string];
+  interface Note { t: string; p: string; u: string; s: Section[] }
+  interface Prepared extends Note { ft: string; fp: string; fs: { h: string; x: string }[] }
+  interface Hit { note: Prepared; score: number; sec: number; pos: number; term: string; inHeading: boolean }
+
+  const MAX_RESULTS = 40;
+  const SNIPPET = 80;
+
+  // Case- and accent-insensitive folding that keeps a 1:1 index mapping with the
+  // original string, so a match position can be used to cut the original text.
+  const foldCache = new Map<string, string>();
+  function fold(s: string): string {
+    let out = '';
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      let f = foldCache.get(c);
+      if (f === undefined) {
+        f = (c.normalize('NFD')[0] ?? c).toLowerCase()[0] ?? c;
+        foldCache.set(c, f);
+      }
+      out += f;
+    }
+    return out;
+  }
+
+  function esc(s: string): string {
+    return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  }
+
+  /** Escape `text` and wrap every occurrence of any term in <mark>. */
+  function highlight(text: string, terms: string[]): string {
+    const f = fold(text);
+    const marks: [number, number][] = [];
+    for (const t of terms) {
+      let i = f.indexOf(t);
+      while (i !== -1) { marks.push([i, i + t.length]); i = f.indexOf(t, i + t.length); }
+    }
+    if (!marks.length) return esc(text);
+    marks.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+    let out = '';
+    let at = 0;
+    for (const [s, e] of marks) {
+      if (s < at) continue;
+      out += esc(text.slice(at, s)) + '<mark>' + esc(text.slice(s, e)) + '</mark>';
+      at = e;
+    }
+    return out + esc(text.slice(at));
+  }
+
+  function count(hay: string, needle: string, cap = 10): number {
+    let n = 0;
+    let i = hay.indexOf(needle);
+    while (i !== -1 && n < cap) { n++; i = hay.indexOf(needle, i + needle.length); }
+    return n;
+  }
+
+  function isWordStart(hay: string, i: number): boolean {
+    return i === 0 || !/[\p{L}\p{N}]/u.test(hay[i - 1]);
+  }
+
+  class CertSearch extends HTMLElement {
+    private dialog!: HTMLDialogElement;
+    private input!: HTMLInputElement;
+    private list!: HTMLUListElement;
+    private status!: HTMLElement;
+    private notes: Prepared[] | null = null;
+    private loading: Promise<void> | null = null;
+    private hits: Hit[] = [];
+    private terms: string[] = [];
+    private active = 0;
+    private timer = 0;
+
+    connectedCallback() {
+      this.dialog = this.querySelector('dialog')!;
+      this.input = this.querySelector('.cs-input')!;
+      this.list = this.querySelector('.cs-results')!;
+      this.status = this.querySelector('.cs-status')!;
+
+      if (/Mac|iPhone|iPad/.test(navigator.platform)) {
+        const kbd = this.querySelector('[data-cs-kbd]');
+        if (kbd) kbd.textContent = '⌘ K';
+      }
+
+      this.querySelector('[data-cs-open]')!.addEventListener('click', () => this.open());
+      this.querySelector('[data-cs-close]')!.addEventListener('click', () => this.dialog.close());
+      // Click on the backdrop (outside the panel) closes.
+      this.dialog.addEventListener('click', (e) => { if (e.target === this.dialog) this.dialog.close(); });
+      this.input.addEventListener('input', () => {
+        clearTimeout(this.timer);
+        this.timer = window.setTimeout(() => this.run(), 60);
+      });
+      this.input.addEventListener('keydown', (e) => this.onKey(e));
+      this.list.addEventListener('mousemove', (e) => {
+        const li = (e.target as HTMLElement).closest<HTMLElement>('[data-i]');
+        if (li && Number(li.dataset.i) !== this.active) this.select(Number(li.dataset.i), false);
+      });
+
+      // Warm the index as soon as the user shows intent.
+      const warm = () => this.load();
+      this.addEventListener('pointerenter', warm, { once: true });
+      this.addEventListener('focusin', warm, { once: true });
+
+      document.addEventListener('keydown', (e) => {
+        if (this.dialog.open) return;
+        const typing = (e.target as HTMLElement)?.closest?.('input, textarea, select, [contenteditable="true"]');
+        if ((e.key === 'k' || e.key === 'K') && (e.ctrlKey || e.metaKey)) {
+          e.preventDefault();
+          this.open();
+        } else if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          e.preventDefault();
+          this.open();
+        }
+      });
+    }
+
+    private open() {
+      if (!this.dialog.open) this.dialog.showModal();
+      this.input.focus();
+      this.input.select();
+      this.load().then(() => this.run());
+    }
+
+    private load(): Promise<void> {
+      if (this.loading) return this.loading;
+      this.status.textContent = 'Cargando índice…';
+      this.loading = fetch(`/certs/${this.dataset.cert}/search.json`)
+        .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+        .then((data: { n: Note[] }) => {
+          this.notes = data.n.map((n) => ({
+            ...n,
+            ft: fold(n.t),
+            fp: fold(n.p),
+            fs: n.s.map(([h, , x]) => ({ h: fold(h), x: fold(x) })),
+          }));
+          this.status.textContent = '';
+        })
+        .catch(() => {
+          this.loading = null;
+          this.status.textContent = 'No se pudo cargar el índice de búsqueda.';
+        });
+      return this.loading;
+    }
+
+    private run() {
+      if (!this.notes) return;
+      const q = fold(this.input.value.trim());
+      this.terms = [...new Set(q.split(/\s+/).filter(Boolean))].sort((a, b) => b.length - a.length);
+      if (!this.terms.length) {
+        this.hits = [];
+        this.list.innerHTML = '';
+        this.status.textContent = `${this.notes.length} notas. Escribe para buscar: comandos, herramientas, conceptos…`;
+        return;
+      }
+
+      const phrase = this.terms.length > 1 ? q.replace(/\s+/g, ' ') : '';
+      const hits: Hit[] = [];
+
+      for (const note of this.notes) {
+        let score = 0;
+        let ok = true;
+        for (const t of this.terms) {
+          let s = 0;
+          const it = note.ft.indexOf(t);
+          if (it !== -1) s += 30 + (isWordStart(note.ft, it) ? 15 : 0) + (note.ft === t ? 40 : 0);
+          if (note.fp.includes(t)) s += 6;
+          for (const sec of note.fs) {
+            if (sec.h.includes(t)) s += 10;
+            s += count(sec.x, t);
+          }
+          if (!s) { ok = false; break; }
+          score += s;
+        }
+        if (!ok) continue;
+        if (phrase) {
+          if (note.ft.includes(phrase)) score += 50;
+          if (note.fs.some((sec) => sec.h.includes(phrase) || sec.x.includes(phrase))) score += 20;
+        }
+
+        // Section to show: the one that covers most terms, then most matches.
+        let sec = 0, best = -1, pos = -1, term = '', inHeading = false;
+        note.fs.forEach((s, i) => {
+          let cover = 0, n = 0;
+          for (const t of this.terms) {
+            const c = count(s.x, t) + (s.h.includes(t) ? 3 : 0);
+            if (c) { cover++; n += c; }
+          }
+          const v = cover * 1000 + n;
+          if (v > best) { best = v; sec = i; }
+        });
+        const s = note.fs[sec];
+        for (const t of [phrase, ...this.terms]) {
+          if (!t) continue;
+          const i = s.x.indexOf(t);
+          if (i !== -1) { pos = i; term = t; break; }
+        }
+        inHeading = this.terms.some((t) => s.h.includes(t));
+        hits.push({ note, score, sec, pos, term, inHeading });
+      }
+
+      hits.sort((a, b) => b.score - a.score || a.note.t.localeCompare(b.note.t, 'es'));
+      this.hits = hits.slice(0, MAX_RESULTS);
+      this.status.textContent = hits.length
+        ? `${hits.length} ${hits.length === 1 ? 'nota' : 'notas'}${hits.length > MAX_RESULTS ? ` · mostrando ${MAX_RESULTS}` : ''}`
+        : 'Sin resultados.';
+      this.render();
+    }
+
+    private href(h: Hit): string {
+      // ?q= makes the note page highlight the terms (see highlightPage below);
+      // the anchor takes it to the section the snippet came from.
+      const id = h.note.s[h.sec][1];
+      const q = encodeURIComponent(this.input.value.trim().replace(/\s+/g, ' '));
+      return `/certs/${h.note.u}${q ? `?q=${q}` : ''}${id ? `#${id}` : ''}`;
+    }
+
+    private snippet(h: Hit): string {
+      const text = h.note.s[h.sec][2];
+      if (!text) return '';
+      if (h.pos === -1) return esc(text.slice(0, SNIPPET * 2)) + (text.length > SNIPPET * 2 ? '…' : '');
+      let a = Math.max(0, h.pos - SNIPPET);
+      let b = Math.min(text.length, h.pos + h.term.length + SNIPPET);
+      if (a > 0) { const sp = text.indexOf(' ', a); if (sp !== -1 && sp < h.pos) a = sp + 1; }
+      if (b < text.length) { const sp = text.lastIndexOf(' ', b); if (sp > h.pos + h.term.length) b = sp; }
+      const cut = text.slice(a, b).replace(/\n/g, ' · ');
+      return (a > 0 ? '…' : '') + highlight(cut, this.terms) + (b < text.length ? '…' : '');
+    }
+
+    private render() {
+      this.list.innerHTML = this.hits.map((h, i) => {
+        const heading = h.note.s[h.sec][0];
+        const where = [h.note.p, heading && heading !== h.note.t ? `§ ${heading}` : '']
+          .filter(Boolean).join(' / ');
+        return `<li role="option" id="cs-opt-${i}" data-i="${i}" aria-selected="false">
+          <a href="${esc(this.href(h))}" tabindex="-1">
+            ${where ? `<span class="cs-where">${highlight(where, this.terms)}</span>` : ''}
+            <span class="cs-title">${highlight(h.note.t, this.terms)}</span>
+            ${this.snippet(h) ? `<span class="cs-snippet">${this.snippet(h)}</span>` : ''}
+          </a></li>`;
+      }).join('');
+      this.select(0, true);
+    }
+
+    private select(i: number, scroll: boolean) {
+      const items = this.list.querySelectorAll<HTMLElement>('[data-i]');
+      if (!items.length) { this.input.removeAttribute('aria-activedescendant'); return; }
+      this.active = (i + items.length) % items.length;
+      items.forEach((el, j) => el.setAttribute('aria-selected', String(j === this.active)));
+      const cur = items[this.active];
+      this.input.setAttribute('aria-activedescendant', cur.id);
+      if (scroll) cur.scrollIntoView({ block: 'nearest' });
+    }
+
+    private onKey(e: KeyboardEvent) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); this.select(this.active + 1, true); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); this.select(this.active - 1, true); }
+      else if (e.key === 'Enter') {
+        const a = this.list.querySelector<HTMLAnchorElement>(`[data-i="${this.active}"] a`);
+        if (!a) return;
+        e.preventDefault();
+        if (e.ctrlKey || e.metaKey) window.open(a.href, '_blank');
+        else { this.dialog.close(); location.href = a.href; }
+      }
+    }
+  }
+
+  // On a note opened from the search: mark the terms in the note body and
+  // scroll to the first one inside the target section (or the first overall).
+  function highlightPage() {
+    const q = new URLSearchParams(location.search).get('q');
+    const root = document.querySelector('.cert-main .prose');
+    if (!q || !root) return;
+    const terms = [...new Set(fold(q).split(/\s+/).filter(Boolean))].sort((a, b) => b.length - a.length);
+    if (!terms.length) return;
+
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => n.parentElement?.closest('script, style, mark, svg, .pdf-viewer')
+        ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+    });
+    const nodes: Text[] = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+
+    const marks: HTMLElement[] = [];
+    for (const node of nodes) {
+      if (marks.length > 300) break;
+      const text = node.data;
+      const f = fold(text);
+      const ranges: [number, number][] = [];
+      for (const t of terms) {
+        let i = f.indexOf(t);
+        while (i !== -1) { ranges.push([i, i + t.length]); i = f.indexOf(t, i + t.length); }
+      }
+      if (!ranges.length) continue;
+      ranges.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+      const frag = document.createDocumentFragment();
+      let at = 0;
+      for (const [s, e] of ranges) {
+        if (s < at) continue;
+        frag.append(text.slice(at, s));
+        const m = document.createElement('mark');
+        m.className = 'search-hit';
+        m.textContent = text.slice(s, e);
+        frag.append(m);
+        marks.push(m);
+        at = e;
+      }
+      frag.append(text.slice(at));
+      node.replaceWith(frag);
+    }
+    if (!marks.length) return;
+
+    const anchor = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    const first = (anchor && marks.find((m) => anchor.compareDocumentPosition(m) & Node.DOCUMENT_POSITION_FOLLOWING)) || marks[0];
+    first.classList.add('search-hit--current');
+    requestAnimationFrame(() => first.scrollIntoView({ block: 'center' }));
+
+    // Esc clears the highlighting.
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+      marks.forEach((m) => m.replaceWith(m.textContent ?? ''));
+      root.normalize();
+    }, { once: true });
+  }
+
+  if (!customElements.get('cert-search')) {
+    highlightPage();
+  }
+  if (!customElements.get('cert-search')) customElements.define('cert-search', CertSearch);
+</script>
+
+<style>
+  cert-search { display: contents; }
+
+  /* Terms highlighted on a note opened from the search. */
+  :global(mark.search-hit) {
+    background: var(--accent-wash);
+    color: inherit;
+    box-shadow: inset 0 -2px 0 var(--accent-line);
+    border-radius: 2px;
+  }
+  :global(mark.search-hit--current) {
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: none;
+  }
+
+  /* ── Trigger: looks like a small input in the header ───────────── */
+  .cs-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 13.5rem;
+    height: 30px;
+    padding: 0 0.45rem 0 0.65rem;
+    border: 1px solid var(--border-hi);
+    border-radius: 6px;
+    background: var(--bg-panel);
+    color: var(--text-dim);
+    font: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+  .cs-trigger:hover { border-color: var(--accent); color: var(--text-bold); }
+  .cs-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .cs-trigger__label { flex: 1; text-align: left; white-space: nowrap; }
+
+  kbd {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    line-height: 1;
+    padding: 0.2rem 0.35rem;
+    border: 1px solid var(--border-hi);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: var(--bg-elev);
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  /* ── Palette dialog ─────────────────────────────────────────────── */
+  .cs-dialog {
+    width: min(680px, calc(100vw - 2rem));
+    max-width: none;
+    max-height: none;
+    margin: 10vh auto auto;
+    padding: 0;
+    border: 1px solid var(--border-hi);
+    border-radius: 10px;
+    background: var(--bg-panel);
+    color: var(--text);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  }
+  .cs-dialog::backdrop {
+    background: var(--scrim);
+    backdrop-filter: blur(2px);
+  }
+  .cs-panel {
+    display: flex;
+    flex-direction: column;
+    max-height: 75vh;
+  }
+
+  .cs-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+  .cs-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text-bold);
+    font: inherit;
+    font-size: 1rem;
+  }
+  .cs-input::placeholder { color: var(--text-dim); }
+  .cs-input::-webkit-search-cancel-button { display: none; }
+  .cs-close {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    padding: 0.2rem 0.45rem;
+    border: 1px solid var(--border-hi);
+    border-radius: 4px;
+    background: var(--bg-elev);
+    color: var(--text-dim);
+    cursor: pointer;
+  }
+  .cs-close:hover { color: var(--text-bold); border-color: var(--accent); }
+
+  .cs-status {
+    margin: 0;
+    padding: 0.55rem 1rem 0.2rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+  }
+  .cs-status:empty { display: none; }
+
+  .cs-results {
+    list-style: none;
+    margin: 0;
+    padding: 0.35rem 0.5rem 0.6rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .cs-results :global(li) { margin: 0; }
+  .cs-results :global(a) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 6px;
+    border-left: 2px solid transparent;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .cs-results :global(li[aria-selected='true'] a) {
+    background: var(--bg-elev);
+    border-left-color: var(--accent);
+  }
+  :global(.cs-where) {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :global(.cs-title) { color: var(--text-bold); font-weight: 600; font-size: 0.95rem; }
+  :global(.cs-snippet) {
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--text-dim);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  .cs-results :global(mark) {
+    background: var(--accent-wash);
+    color: var(--accent);
+    font-weight: 600;
+    box-shadow: inset 0 -1px 0 var(--accent-line);
+    border-radius: 2px;
+  }
+
+  .cs-foot {
+    display: flex;
+    gap: 1.1rem;
+    padding: 0.55rem 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+  }
+  .cs-foot kbd { margin-right: 0.2rem; }
+
+  /* ── Small screens: icon-only trigger, full-width palette ───────── */
+  @media (max-width: 880px) {
+    .cs-trigger { min-width: 0; width: 30px; padding: 0; justify-content: center; }
+    .cs-trigger__label, .cs-trigger__kbd { display: none; }
+  }
+  @media (max-width: 600px) {
+    .cs-dialog { margin-top: 0.75rem; }
+    .cs-panel { max-height: calc(100dvh - 1.5rem); }
+    .cs-foot { display: none; }
+  }
+</style>

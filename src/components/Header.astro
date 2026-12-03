@@ -1,4 +1,11 @@
 ---
+import CertSearch from './CertSearch.astro';
+
+interface Props {
+  /** On cert pages: search box scoped to that notes section. */
+  search?: { cert: string; name: string };
+}
+const { search } = Astro.props;
 const pathname = Astro.url.pathname;
 
 const navLinks = [
@@ -14,6 +21,7 @@ const isActive = (href: string) => pathname.startsWith(href);
   <div class="site-header__inner">
     <a href="/" class="brand" aria-label="SS3K — inicio">ss3k</a>
     <div class="site-header__right">
+      {search && <CertSearch cert={search.cert} name={search.name} />}
       <nav aria-label="Navegación principal">
         <ul>
           {navLinks.map(link => (

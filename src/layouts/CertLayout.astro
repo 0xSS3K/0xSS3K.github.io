@@ -26,7 +26,7 @@ const { cert, activeSlug, title, description, wide = false } = Astro.props;
     <BaseHead title={title} description={description} />
   </head>
   <body>
-    <Header />
+    <Header search={{ cert: cert.slug, name: cert.meta.name }} />
 
     <!-- Pure-CSS drawer: the checkbox holds the open/closed state on mobile. -->
     <div class="cert-shell">
